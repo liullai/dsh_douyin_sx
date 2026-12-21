@@ -164,4 +164,12 @@ test('reply preview runs the same grounded engine without sending and reports th
   runtime.store.appendLead({ nickname: '小李', contact: '13800138000' })
   const leads = runtime.status().leads
   assert.deepEqual(leads.map(lead => [lead.nickname, lead.contact]), [['小李', '13800138000'], ['小红', '微信 xh_123']])
+
+  for (let index = 0; index < 25; index += 1) {
+    runtime.store.appendLead({ nickname: '用户' + index, contact: '1380000' + String(index).padStart(4, '0') })
+  }
+  const allLeads = runtime.status().leads
+  assert.equal(allLeads.length, 27)
+  assert.equal(allLeads[0].nickname, '用户24')
+  assert.equal(allLeads.at(-1).nickname, '小红')
 })

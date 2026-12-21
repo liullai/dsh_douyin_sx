@@ -91,11 +91,11 @@ window.__ModuleLoader__.load({
       'recent.status.failed': '发送未确认',
       'recent.status.skipped': '已跳过',
       'leads.title': '留联系方式',
-      'leads.desc': '展示 AI 从用户回复中识别出的联系方式，只保存在本机。',
+      'leads.desc': '展示 AI 从用户回复中识别出的全部联系方式，只保存在本机；可在表格内滚动查看。',
       'leads.empty': '还没有用户留下联系方式。',
       'leads.nickname': '昵称',
       'leads.contact': '联系方式',
-      'leads.more': '显示最近 20 条；本机最多保留 200 条。',
+      'leads.time': '时间',
       'mode.ai': 'AI 润色',
       'mode.fallback': '未命中兜底',
       'preview.title': '回复预览',
@@ -241,11 +241,11 @@ window.__ModuleLoader__.load({
       'recent.status.failed': 'Send unconfirmed',
       'recent.status.skipped': 'Skipped',
       'leads.title': 'Contact details',
-      'leads.desc': 'Contact details the AI detected in customer replies; stored only on this device.',
+      'leads.desc': 'All contact details the AI detected in customer replies; stored only on this device. Scroll inside the table to view them.',
       'leads.empty': 'No customer contact details yet.',
       'leads.nickname': 'Nickname',
       'leads.contact': 'Contact details',
-      'leads.more': 'Shows the latest 20; up to 200 are kept on this device.',
+      'leads.time': 'Time',
       'mode.ai': 'AI wording',
       'mode.fallback': 'Fallback',
       'preview.title': 'Reply preview',
@@ -380,6 +380,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 .ddm-step[data-done='true']:not([data-next='true']) .ddm-step-title { font-weight:500; }
 .ddm-step-desc { font-size:12px; line-height:17px; color:var(--dsw-alias-label-secondary); overflow-wrap:anywhere; }
 .ddm-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(300px, 358px); gap:18px; align-items:start; }
+.ddm-results { display:grid; grid-template-columns:minmax(0, 1.18fr) minmax(0, .82fr); gap:18px; align-items:start; }
 .ddm-stack { display:flex; flex-direction:column; gap:18px; min-width:0; }
 .ddm-card { min-width:0; border:1px solid var(--dsw-alias-border-l1); border-radius:14px; background:var(--dsw-alias-bg-layer-1); }
 .ddm-card-pad { padding:18px 20px; }
@@ -445,14 +446,17 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 .ddm-log-label { color:var(--dsw-alias-label-secondary); margin-right:6px; font-size:11.5px; }
 .ddm-log-reply { padding:7px 10px; border-radius:8px; background:color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent); }
 .ddm-log-meta { font-size:11.5px; line-height:17px; color:var(--dsw-alias-label-secondary); overflow-wrap:anywhere; }
+.ddm-leads-scroll { max-height:340px; overflow-y:auto; padding-right:4px; scrollbar-gutter:stable; }
 .ddm-leads-table { width:100%; border-collapse:collapse; table-layout:fixed; }
-.ddm-leads-table th { padding:0 10px 8px 0; text-align:left; font-size:11.5px; line-height:17px; font-weight:600; color:var(--dsw-alias-label-secondary); border-bottom:1px solid var(--dsw-alias-border-l1); }
+.ddm-leads-table th { position:sticky; top:0; z-index:1; background:var(--dsw-alias-bg-layer-1); padding:0 10px 8px 0; text-align:left; font-size:11.5px; line-height:17px; font-weight:600; color:var(--dsw-alias-label-secondary); border-bottom:1px solid var(--dsw-alias-border-l1); }
 .ddm-leads-table td { padding:10px 10px 10px 0; vertical-align:top; font-size:12.5px; line-height:19px; border-bottom:1px solid var(--dsw-alias-border-l1); white-space:pre-wrap; overflow-wrap:anywhere; }
-.ddm-leads-table tr:last-child td { border-bottom:0; padding-bottom:2px; }
-.ddm-leads-table th:first-child, .ddm-leads-table td:first-child { width:36%; }
+.ddm-leads-table tr:last-child td { border-bottom:0; }
+.ddm-leads-table th:nth-child(1), .ddm-leads-table td:nth-child(1) { width:24%; }
+.ddm-leads-table th:nth-child(2), .ddm-leads-table td:nth-child(2) { width:46%; }
+.ddm-leads-table th:nth-child(3), .ddm-leads-table td:nth-child(3) { width:30%; }
 .ddm-lead-nickname { font-weight:600; color:var(--dsw-alias-label-primary); }
 .ddm-lead-contact { color:var(--dsw-alias-label-primary); font-variant-numeric:tabular-nums; }
-.ddm-leads-note { margin-top:10px; }
+.ddm-leads-table td.ddm-lead-time { color:var(--dsw-alias-label-secondary); font-size:11.5px; line-height:18px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .ddm-preview-row { display:flex; align-items:stretch; gap:10px; }
 .ddm-preview-row .ddm-input { flex:1; min-width:0; }
 .ddm-preview-result { display:flex; flex-direction:column; gap:8px; margin-top:14px; padding:14px 16px; border-radius:12px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-base); }
@@ -474,15 +478,13 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 .ddm-spinner-xs { width:12px; height:12px; border-width:1.5px; }
 @keyframes ddm-spin { to { transform:rotate(360deg); } }
 @container (max-width: 900px) {
-  .ddm-grid { grid-template-columns:minmax(0, 1fr); }
-  .ddm-stack { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; }
+  .ddm-grid, .ddm-results { grid-template-columns:minmax(0, 1fr); }
 }
 @container (max-width: 760px) {
   .ddm-steps { grid-template-columns:1fr; }
 }
 @container (max-width: 680px) {
   .ddm-content { padding-left:20px; padding-right:20px; }
-  .ddm-stack { grid-template-columns:minmax(0, 1fr); }
   .ddm-preview-row { flex-direction:column; }
   .ddm-preview-row .ddm-btn { align-self:flex-start; }
   .ddm-kb-top { flex-direction:column; gap:4px; }
@@ -907,7 +909,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
       const enabled = config.enabled === true
       const modelAvailable = status.model?.available === true
       const logs = Array.isArray(status.logs) ? status.logs.slice(0, 8) : []
-      const leads = Array.isArray(status.leads) ? status.leads.slice(0, 20) : []
+      const leads = Array.isArray(status.leads) ? status.leads : []
       const loggedIn = connection.loggedIn === true
       const connecting = connection.connecting === true || busy === 'connect'
       const baselineDone = enabled && engine.baselineReady === true
@@ -1150,17 +1152,19 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 
       const leadsBody = leads.length === 0
         ? h('p', { className: 'ddm-footnote' }, translate('leads.empty'))
-        : h('table', { className: 'ddm-leads-table', 'aria-label': translate('leads.title') },
-            h('thead', null, h('tr', null,
-              h('th', { scope: 'col' }, translate('leads.nickname')),
-              h('th', { scope: 'col' }, translate('leads.contact')))),
-            h('tbody', null, leads.map(lead => h('tr', { key: String(lead.id || (lead.nickname + ':' + lead.contact)) },
-              h('td', { className: 'ddm-lead-nickname' }, lead.nickname || '—'),
-              h('td', { className: 'ddm-lead-contact' }, lead.contact || '—')))))
+        : h('div', { className: 'ddm-leads-scroll' },
+            h('table', { className: 'ddm-leads-table', 'aria-label': translate('leads.title') },
+              h('thead', null, h('tr', null,
+                h('th', { scope: 'col' }, translate('leads.nickname')),
+                h('th', { scope: 'col' }, translate('leads.contact')),
+                h('th', { scope: 'col' }, translate('leads.time')))),
+              h('tbody', null, leads.map(lead => h('tr', { key: String(lead.id || (lead.nickname + ':' + lead.contact)) },
+                h('td', { className: 'ddm-lead-nickname' }, lead.nickname || '—'),
+                h('td', { className: 'ddm-lead-contact' }, lead.contact || '—'),
+                h('td', { className: 'ddm-lead-time' }, formatTime(lead.at) || '—'))))))
       const leadsCard = h('section', { className: 'ddm-card ddm-card-pad', 'aria-label': translate('leads.title') },
         CardHead({ t: translate, title: translate('leads.title'), desc: translate('leads.desc') }),
-        leadsBody,
-        leads.length > 0 ? h('p', { className: 'ddm-footnote ddm-leads-note' }, translate('leads.more')) : null)
+        leadsBody)
 
       const previewMode = preview && MODE_KEYS.has(preview.mode) ? translate('mode.' + preview.mode) : ''
       const previewNote = preview
@@ -1218,7 +1222,8 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
               steps,
               h('div', { className: 'ddm-grid' },
                 h('div', { className: 'ddm-stack' }, kbCard, previewCard),
-                h('div', { className: 'ddm-stack' }, settingsCard, leadsCard, recentCard))))))
+                h('div', { className: 'ddm-stack' }, settingsCard)),
+              h('div', { className: 'ddm-results' }, leadsCard, recentCard)))))
     }
 
     function SafePanel(props) {

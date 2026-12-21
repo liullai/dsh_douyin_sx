@@ -129,7 +129,7 @@ test('seen fingerprints and recent logs are bounded, persisted, and retain evide
   assert.equal(reloaded.hasSeen('peer:1', fingerprint(LIMITS.seenPerContact + 4)), true)
 })
 
-test('contact leads are deduplicated, bounded, normalized and persisted', t => {
+test('contact leads are deduplicated, unbounded, normalized and persisted', t => {
   const { store, directory } = temporaryStore(t)
   const first = store.appendLead({ nickname: ' 小红 ', contact: ' 微信   xh_123 ', at: 1000 })
   assert.equal(first.added, true)
@@ -144,15 +144,16 @@ test('contact leads are deduplicated, bounded, normalized and persisted', t => {
   assert.equal(store.appendLead({ nickname: '', contact: 'x' }).added, false)
   assert.equal(store.readState().leads.length, 2)
 
-  for (let index = 0; index < LIMITS.leads + 3; index += 1) {
+  for (let index = 0; index < 257; index += 1) {
     store.appendLead({ nickname: '用户' + index, contact: '138' + String(index).padStart(8, '0') })
   }
   const leads = store.readState().leads
-  assert.equal(leads.length, LIMITS.leads)
-  assert.equal(leads.at(-1).nickname, '用户' + (LIMITS.leads + 2))
+  assert.equal(leads.length, 259)
+  assert.ok(leads.length > 200)
+  assert.equal(leads.at(-1).nickname, '用户256')
 
   const reloaded = new Store(directory).readState().leads
-  assert.equal(reloaded.length, LIMITS.leads)
-  assert.equal(reloaded.at(-1).contact, '138' + String(LIMITS.leads + 2).padStart(8, '0'))
+  assert.equal(reloaded.length, 259)
+  assert.equal(reloaded.at(-1).contact, '13800000256')
   assert.ok(reloaded.every(lead => lead.id && lead.nickname && lead.contact))
 })
