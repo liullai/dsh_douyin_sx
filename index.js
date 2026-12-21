@@ -82,7 +82,20 @@ export function apply(ctx) {
       const result = await runtime.previewReply(body.text)
       return sendJson(res, 200, { ok: true, result })
     }
-    if (['/status', '/config', '/connect', '/check', '/preview'].includes(suffix)) {
+    if (method === 'POST' && suffix === '/wechat/connect') {
+      const status = await runtime.startWechatConnect()
+      return sendJson(res, 200, { ok: true, status })
+    }
+    if (method === 'POST' && suffix === '/wechat/verify-code') {
+      const body = await readBody(req)
+      const status = runtime.submitWechatVerifyCode(body.code)
+      return sendJson(res, 200, { ok: true, status })
+    }
+    if (method === 'POST' && suffix === '/wechat/test') {
+      const result = await runtime.sendWechatTest()
+      return sendJson(res, 200, { ok: true, ...result })
+    }
+    if (['/status', '/config', '/connect', '/check', '/preview', '/wechat/connect', '/wechat/verify-code', '/wechat/test'].includes(suffix)) {
       return sendJson(res, 405, { ok: false, code: 'METHOD_NOT_ALLOWED', error: '不支持的请求方法' })
     }
     return sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: '接口不存在' })

@@ -37,3 +37,10 @@ The optional browser launcher dependency
 [`playwright-core`](https://github.com/microsoft/playwright) is distributed
 under the Apache License 2.0. It is installed from npm via the dependency
 declared in `package.json`; its source is not bundled in this repository.
+
+## qrcode
+
+The QR-code image generator [`qrcode`](https://github.com/soldair/node-qrcode)
+is distributed under the MIT License. It is installed from npm via the
+dependency declared in `package.json`; its source is not bundled in this
+repository.

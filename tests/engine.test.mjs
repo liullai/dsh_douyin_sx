@@ -83,7 +83,7 @@ class FakeBrowser {
   }
 }
 
-function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOWLEDGE, fallback = FALLBACK, collectContacts = true } = {}) {
+function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOWLEDGE, fallback = FALLBACK, collectContacts = true, onLead = null } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'dsh-ddm-engine-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const store = new Store(directory)
@@ -135,7 +135,7 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
     agentDefaultModel: { currentSelection: () => ({ provider: 'fake-provider', model: 'fake-model' }) },
   })
   const engine = new AutoReplyEngine({
-    store, browser, getServices: services, onLogin: () => {}, logger: { warn() {} },
+    store, browser, getServices: services, onLogin: () => {}, onLead, logger: { warn() {} },
   })
   t.after(() => engine.dispose())
   return { store, browser, llm, model, engine, directory }
@@ -288,6 +288,26 @@ test('a contact is still stored when the AI declines the factual question and th
   assert.equal(state.leads.length, 1)
   assert.equal(state.leads[0].nickname, '小红')
   assert.equal(state.leads[0].contact, '微信 xh_123')
+})
+
+test('onLead fires only when a new unique lead is stored', async t => {
+  const received = []
+  const h = makeHarness(t, { onLead: lead => received.push(lead) })
+  await h.engine.runPoll('baseline')
+  h.llm.behavior = {
+    type: 'json',
+    payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY, contact: '微信 xh_123' },
+  }
+  h.browser.addInbound('peer:xiaohong', '微信 xh_123，请问什么时候发货？')
+  await h.engine.runPoll('test')
+  assert.equal(received.length, 1)
+  assert.equal(received[0].nickname, '小红')
+  assert.equal(received[0].contact, '微信 xh_123')
+
+  h.browser.addInbound('peer:xiaohong', '微信 xh_123')
+  await h.engine.runPoll('test')
+  assert.equal(h.store.readState().leads.length, 1)
+  assert.equal(received.length, 1)
 })
 
 test('collectContacts=false disables AI contact extraction and stores no lead', async t => {

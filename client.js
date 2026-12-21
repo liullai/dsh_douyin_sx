@@ -98,6 +98,38 @@ window.__ModuleLoader__.load({
       'leads.time': '时间',
       'mode.ai': 'AI 润色',
       'mode.fallback': '未命中兜底',
+      'wechat.title': '微信通知',
+      'wechat.desc': '通过微信 ClawBot 把新留资推送到绑定的个人微信；授权凭据只保存在本机。',
+      'wechat.autoNotify': '新留资自动通知',
+      'wechat.autoNotifyDesc': '有新联系方式时自动发送微信通知；关闭后留资仍保存在「留联系方式」表格。',
+      'wechat.connect': '连接微信',
+      'wechat.reconnect': '重新绑定',
+      'wechat.test': '发送测试通知',
+      'wechat.testing': '发送中…',
+      'wechat.connecting': '生成二维码…',
+      'wechat.qrTitle': '扫码绑定微信',
+      'wechat.qrDesc': '用要接收通知的那个微信扫描下方二维码。若微信里没有 ClawBot 插件，请先在「我 → 设置 → 插件」中启用；二维码过期后请点「重新绑定」。',
+      'wechat.qrScanned': '已扫码，请在手机上确认。',
+      'wechat.verifyTitle': '请输入手机微信上显示的数字',
+      'wechat.verifyPlaceholder': '数字验证码',
+      'wechat.verifySubmit': '提交数字',
+      'wechat.verifySubmitting': '提交中…',
+      'wechat.waitingInbound': '绑定成功。请在微信里打开刚出现的 ClawBot 机器人聊天，给它发送任意一句话（例如「你好」），以激活通知会话。',
+      'wechat.connectedDesc': '已绑定微信通知。新留资会自动发送到这个微信的 ClawBot 对话。',
+      'wechat.disconnectedDesc': '扫码绑定一个微信后，新留资会自动推送；首次绑定后需要先在微信里给 ClawBot 机器人发一句话。',
+      'wechat.reactivationHint': '微信通知会话已过期。请在微信的 ClawBot 对话里给机器人发送任意一句话，发送后这里会自动恢复。',
+      'wechat.lastSent': '最近推送成功',
+      'wechat.lastFailed': '最近推送失败',
+      'wechat.lastTest': '测试通知',
+      'wechat.lastLead': '新留资通知',
+      'wechat.pendingPrefix': '待重发的通知：',
+      'wechat.state.disconnected': '未连接',
+      'wechat.state.waiting_scan': '等待扫码',
+      'wechat.state.scanned': '已扫码，待确认',
+      'wechat.state.need_verifycode': '需要输入数字',
+      'wechat.state.waiting_inbound': '等待微信消息激活',
+      'wechat.state.connected': '已连接',
+      'wechat.state.error': '连接失败',
       'preview.title': '回复预览',
       'preview.desc': '输入一条假想的私信，看看会怎么回复。这里只预览，不会发送到抖音。预览使用已保存的企业资料和人设；AI 可能改写措辞，请确认后使用。',
       'preview.placeholder': '例如：你们周末上班吗？',
@@ -125,6 +157,12 @@ window.__ModuleLoader__.load({
       'notice.autoOff': '自动回复已暂停。',
       'notice.checkDone': '检查完成。',
       'notice.checkBusy': '上一轮检查还在进行，请稍后再试。',
+      'notice.wechatQrReady': '微信绑定二维码已生成，请用要接收通知的微信扫码。',
+      'notice.wechatCodeSent': '已提交数字，请继续在手机上确认。',
+      'notice.wechatTestSent': '测试通知已发送到微信。',
+      'notice.wechatTestFailed': '测试通知发送失败，请查看微信通知区域的状态。',
+      'notice.wechatNotifyOn': '新留资微信通知已开启。',
+      'notice.wechatNotifyOff': '新留资微信通知已关闭。',
       'error.KB_REQUIRED': '请先填写企业资料。',
       'error.NOT_CONNECTED': '请先连接抖音。',
       'error.AI_REQUIRED': '请先在 DSH 中配置可用的默认模型，再开启自动回复。',
@@ -155,6 +193,11 @@ window.__ModuleLoader__.load({
       'error.AI_FAILED': 'AI 请求失败，已改用知识库原文。',
       'error.DISPOSED': '插件正在卸载，请稍后重试。',
       'error.BROWSER_NOT_OPEN': '浏览器尚未打开，请先连接抖音。',
+      'error.WECHAT_CONNECT_FAILED': '无法获取微信绑定二维码，请检查网络后重试。',
+      'error.WECHAT_NOT_CONNECTED': '请先连接微信通知。',
+      'error.WECHAT_NEED_ACTIVATION': '请先在微信里给 ClawBot 机器人发送任意一句话，激活通知会话。',
+      'error.WECHAT_INVALID_CODE': '请输入手机微信上显示的数字。',
+      'error.WECHAT_NOT_WAITING_CODE': '当前不需要输入验证数字。',
     }
 
     const EN = {
@@ -248,6 +291,38 @@ window.__ModuleLoader__.load({
       'leads.time': 'Time',
       'mode.ai': 'AI wording',
       'mode.fallback': 'Fallback',
+      'wechat.title': 'WeChat notifications',
+      'wechat.desc': 'Send new contact details to a bound personal WeChat through the official ClawBot channel. Authorization stays on this device.',
+      'wechat.autoNotify': 'Notify on new contact details',
+      'wechat.autoNotifyDesc': 'Send a WeChat notification when a new contact detail is collected. Turning this off keeps the local lead table.',
+      'wechat.connect': 'Connect WeChat',
+      'wechat.reconnect': 'Bind again',
+      'wechat.test': 'Send test notification',
+      'wechat.testing': 'Sending…',
+      'wechat.connecting': 'Creating QR code…',
+      'wechat.qrTitle': 'Scan to bind WeChat',
+      'wechat.qrDesc': 'Scan this QR code with the WeChat account that should receive notifications. If ClawBot is not enabled, open Me → Settings → Plugins in WeChat first. If the code expires, click Bind again.',
+      'wechat.qrScanned': 'Scanned. Confirm on your phone.',
+      'wechat.verifyTitle': 'Enter the number shown in WeChat',
+      'wechat.verifyPlaceholder': 'Numeric code',
+      'wechat.verifySubmit': 'Submit number',
+      'wechat.verifySubmitting': 'Submitting…',
+      'wechat.waitingInbound': 'Binding succeeded. Open the new ClawBot chat in WeChat and send it any message (for example “你好”) to activate the notification session.',
+      'wechat.connectedDesc': 'WeChat notifications are bound. New contact details are sent to this WeChat ClawBot chat automatically.',
+      'wechat.disconnectedDesc': 'Scan to bind a WeChat account and new contacts will be pushed automatically. After the first binding, send any message to the ClawBot bot in WeChat once.',
+      'wechat.reactivationHint': 'The WeChat notification session has expired. Send any message to the ClawBot bot in WeChat; this panel will reconnect automatically.',
+      'wechat.lastSent': 'Last push: sent',
+      'wechat.lastFailed': 'Last push: failed',
+      'wechat.lastTest': 'test notification',
+      'wechat.lastLead': 'new contact notification',
+      'wechat.pendingPrefix': 'Queued notifications: ',
+      'wechat.state.disconnected': 'Not connected',
+      'wechat.state.waiting_scan': 'Waiting for scan',
+      'wechat.state.scanned': 'Scanned, awaiting confirmation',
+      'wechat.state.need_verifycode': 'Needs a number',
+      'wechat.state.waiting_inbound': 'Waiting for a WeChat message',
+      'wechat.state.connected': 'Connected',
+      'wechat.state.error': 'Connection failed',
       'preview.title': 'Reply preview',
       'preview.desc': 'Type a pretend DM to see the reply. This only previews; nothing is sent to Douyin. It uses the saved company knowledge and persona. The AI may reword the answer, so review the preview before enabling.',
       'preview.placeholder': 'For example: Are you open this weekend?',
@@ -275,6 +350,12 @@ window.__ModuleLoader__.load({
       'notice.autoOff': 'Auto-reply is paused.',
       'notice.checkDone': 'Check complete.',
       'notice.checkBusy': 'The previous check is still running. Try again shortly.',
+      'notice.wechatQrReady': 'WeChat binding QR code created. Scan it with the WeChat account that should receive notifications.',
+      'notice.wechatCodeSent': 'Number submitted. Continue the confirmation on your phone.',
+      'notice.wechatTestSent': 'Test notification sent to WeChat.',
+      'notice.wechatTestFailed': 'Test notification failed. Check the WeChat notification status here.',
+      'notice.wechatNotifyOn': 'WeChat notifications for new contacts are on.',
+      'notice.wechatNotifyOff': 'WeChat notifications for new contacts are off.',
       'error.KB_REQUIRED': 'Add your company knowledge first.',
       'error.NOT_CONNECTED': 'Connect Douyin first.',
       'error.AI_REQUIRED': 'Configure an available default model in DSH before turning on auto-reply.',
@@ -305,6 +386,11 @@ window.__ModuleLoader__.load({
       'error.AI_FAILED': 'The AI request failed; the approved knowledge text is used instead.',
       'error.DISPOSED': 'The plugin is unloading. Try again shortly.',
       'error.BROWSER_NOT_OPEN': 'The browser is not open. Connect Douyin first.',
+      'error.WECHAT_CONNECT_FAILED': 'Could not create the WeChat binding QR code. Check your network and try again.',
+      'error.WECHAT_NOT_CONNECTED': 'Connect WeChat notifications first.',
+      'error.WECHAT_NEED_ACTIVATION': 'Send any message to the ClawBot bot in WeChat to activate the notification session first.',
+      'error.WECHAT_INVALID_CODE': 'Enter the number shown in your WeChat.',
+      'error.WECHAT_NOT_WAITING_CODE': 'No verification number is needed right now.',
     }
 
     const ERROR_CODES = new Set([
@@ -316,6 +402,8 @@ window.__ModuleLoader__.load({
       'PAYLOAD_TOO_LARGE', 'KB_FIELDS_REQUIRED', 'FIELD_TOO_LONG', 'INVALID_INTERVAL',
       'KB_LIMIT', 'KB_NOT_FOUND', 'INVALID_REPLY', 'AI_UNAVAILABLE', 'AI_FAILED',
       'DISPOSED', 'BROWSER_NOT_OPEN',
+      'WECHAT_CONNECT_FAILED', 'WECHAT_NOT_CONNECTED', 'WECHAT_NEED_ACTIVATION',
+      'WECHAT_INVALID_CODE', 'WECHAT_NOT_WAITING_CODE',
     ])
     const MODE_KEYS = new Set(['ai', 'fallback'])
     const NOTE_CODES = new Set([
@@ -457,6 +545,20 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 .ddm-lead-nickname { font-weight:600; color:var(--dsw-alias-label-primary); }
 .ddm-lead-contact { color:var(--dsw-alias-label-primary); font-variant-numeric:tabular-nums; }
 .ddm-leads-table td.ddm-lead-time { color:var(--dsw-alias-label-secondary); font-size:11.5px; line-height:18px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ddm-wechat-body { display:flex; flex-direction:column; gap:12px; }
+.ddm-wechat-status { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.ddm-wechat-qr { display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+.ddm-wechat-qr img { width:208px; height:208px; flex:none; border:1px solid var(--dsw-alias-border-l1); border-radius:12px; display:block; }
+.ddm-wechat-qr-copy { flex:1; min-width:200px; display:flex; flex-direction:column; gap:8px; }
+.ddm-wechat-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ddm-wechat-verify { display:flex; flex-direction:column; gap:6px; max-width:330px; }
+.ddm-wechat-verify-row { display:flex; align-items:center; gap:8px; }
+.ddm-wechat-verify-row .ddm-input { flex:1; min-width:0; }
+.ddm-wechat-waiting { display:flex; align-items:flex-start; gap:8px; margin:0; font-size:12.5px; line-height:19px; color:var(--dsw-alias-label-secondary); }
+.ddm-wechat-waiting .ddm-spinner { margin-top:2px; }
+.ddm-wechat-last { margin:0; font-size:12px; line-height:18px; color:var(--dsw-alias-label-secondary); overflow-wrap:anywhere; }
+.ddm-wechat-last[data-status='sent'] { color:var(--dsw-alias-state-success-primary); }
+.ddm-wechat-last[data-status='failed'] { color:var(--dsw-alias-state-error-primary); }
 .ddm-preview-row { display:flex; align-items:stretch; gap:10px; }
 .ddm-preview-row .ddm-input { flex:1; min-width:0; }
 .ddm-preview-result { display:flex; flex-direction:column; gap:8px; margin-top:14px; padding:14px 16px; border-radius:12px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-base); }
@@ -645,6 +747,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
       const [knowledgeDirty, setKnowledgeDirty] = React.useState(false)
       const [knowledgeSaved, setKnowledgeSaved] = React.useState(false)
       const [advanced, setAdvanced] = React.useState(false)
+      const [wechatCode, setWechatCode] = React.useState('')
       const [previewText, setPreviewText] = React.useState('')
       const [preview, setPreview] = React.useState(null)
       const [justSaved, setJustSaved] = React.useState(false)
@@ -891,6 +994,40 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
         setPreview(result.result)
       })
 
+      const handleWechatConnect = () => withBusy('wechat-connect', async () => {
+        const result = await api('/wechat/connect', { method: 'POST', body: {} })
+        if (result.status) setStatus(result.status)
+        setWechatCode('')
+        notify(translate('notice.wechatQrReady'), 'info')
+      })
+
+      const handleWechatVerifyCode = () => withBusy('wechat-code', async () => {
+        const code = wechatCode.trim()
+        if (!/^\d{1,12}$/u.test(code)) {
+          notify(translate('error.WECHAT_INVALID_CODE'), 'error')
+          return
+        }
+        const result = await api('/wechat/verify-code', { method: 'POST', body: { code } })
+        if (result.status) setStatus(result.status)
+        setWechatCode('')
+        notify(translate('notice.wechatCodeSent'), 'info')
+      })
+
+      const handleWechatTest = () => withBusy('wechat-test', async () => {
+        const result = await api('/wechat/test', { method: 'POST', body: {} })
+        if (result.status) setStatus(result.status)
+        if (result.result?.ok) notify(translate('notice.wechatTestSent'), 'ok')
+        else notify(translate('notice.wechatTestFailed'), 'error')
+      })
+
+      const handleWechatNotifyToggle = () => withBusy('wechat-toggle', async () => {
+        const next = config?.wechatNotify === false
+        const result = await api('/config', { method: 'POST', body: { wechatNotify: next } })
+        setConfig(result.config)
+        if (result.status) setStatus(result.status)
+        notify(translate(next ? 'notice.wechatNotifyOn' : 'notice.wechatNotifyOff'), next ? 'ok' : 'info')
+      })
+
       if (!status || !config) {
         return h(React.Fragment, null,
           h('style', null, CSS),
@@ -910,6 +1047,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
       const modelAvailable = status.model?.available === true
       const logs = Array.isArray(status.logs) ? status.logs.slice(0, 8) : []
       const leads = Array.isArray(status.leads) ? status.leads : []
+      const wechat = status.wechat && typeof status.wechat === 'object' ? status.wechat : {}
       const loggedIn = connection.loggedIn === true
       const connecting = connection.connecting === true || busy === 'connect'
       const baselineDone = enabled && engine.baselineReady === true
@@ -1166,6 +1304,113 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
         CardHead({ t: translate, title: translate('leads.title'), desc: translate('leads.desc') }),
         leadsBody)
 
+      const wechatQrStates = ['waiting_scan', 'scanned', 'need_verifycode']
+      const wechatState = ['disconnected', ...wechatQrStates, 'waiting_inbound', 'connected', 'error'].includes(wechat.state)
+        ? wechat.state : 'disconnected'
+      const wechatConnected = wechat.state === 'connected' && wechat.connected === true
+      const wechatNotifyOn = config.wechatNotify !== false
+      const showWechatQr = wechatQrStates.includes(wechatState) && typeof wechat.qrDataUrl === 'string'
+        && wechat.qrDataUrl.startsWith('data:image/')
+      const wechatTone = wechatState === 'connected' ? 'good' : wechatState === 'error' ? 'bad' : wechatState === 'disconnected' ? 'idle' : 'info'
+      const wechatConnectBusy = busy === 'wechat-connect'
+      const wechatReconnectButton = h('button', {
+        type: 'button', className: 'ddm-btn', 'data-quiet': 'true', onClick: handleWechatConnect, disabled: busy !== '',
+      },
+        wechatConnectBusy ? h('span', { className: 'ddm-spinner ddm-spinner-xs', 'aria-hidden': 'true' }) : null,
+        translate(wechatConnectBusy ? 'wechat.connecting' : 'wechat.reconnect'))
+      const wechatConnectButton = h('button', {
+        type: 'button', className: 'ddm-btn', 'data-primary': wechat.configured ? undefined : 'true',
+        onClick: handleWechatConnect, disabled: busy !== '',
+      },
+        wechatConnectBusy ? h('span', { className: 'ddm-spinner ddm-spinner-xs', 'aria-hidden': 'true' }) : null,
+        translate(wechatConnectBusy ? 'wechat.connecting' : wechat.configured ? 'wechat.reconnect' : 'wechat.connect'))
+
+      let wechatContent = null
+      if (showWechatQr) {
+        wechatContent = h('div', { className: 'ddm-wechat-qr' },
+          h('img', { src: wechat.qrDataUrl, alt: translate('wechat.qrTitle'), width: 208, height: 208 }),
+          h('div', { className: 'ddm-wechat-qr-copy' },
+            h('span', { className: 'ddm-label' }, translate('wechat.qrTitle')),
+            h('p', { className: 'ddm-hint' }, translate('wechat.qrDesc')),
+            wechatState === 'scanned' ? h('p', { className: 'ddm-hint' }, translate('wechat.qrScanned')) : null,
+            wechatState === 'need_verifycode' ? h('div', { className: 'ddm-wechat-verify' },
+              h('label', { className: 'ddm-label', htmlFor: 'ddm-wechat-code' }, translate('wechat.verifyTitle')),
+              wechat.verifyCodeError ? h('p', { className: 'ddm-inline-error', role: 'alert' }, wechat.verifyCodeError) : null,
+              h('div', { className: 'ddm-wechat-verify-row' },
+                h('input', {
+                  id: 'ddm-wechat-code', className: 'ddm-input', type: 'text', inputMode: 'numeric',
+                  value: wechatCode, maxLength: 12, placeholder: translate('wechat.verifyPlaceholder'),
+                  'aria-label': translate('wechat.verifyTitle'), disabled: busy !== '',
+                  onChange: event => setWechatCode(event.target.value.replace(/\D/gu, '')),
+                  onKeyDown: event => {
+                    if (event.key === 'Enter' && busy === '' && wechatCode.trim()) handleWechatVerifyCode()
+                  },
+                }),
+                h('button', {
+                  type: 'button', className: 'ddm-btn', onClick: handleWechatVerifyCode,
+                  disabled: busy !== '' || !wechatCode.trim(),
+                },
+                  busy === 'wechat-code' ? h('span', { className: 'ddm-spinner ddm-spinner-xs', 'aria-hidden': 'true' }) : null,
+                  translate(busy === 'wechat-code' ? 'wechat.verifySubmitting' : 'wechat.verifySubmit'))) ) : null,
+            h('div', { className: 'ddm-wechat-actions' }, wechatReconnectButton)))
+      } else if (wechatState === 'waiting_inbound') {
+        wechatContent = h(React.Fragment, null,
+          h('p', { className: 'ddm-wechat-waiting' },
+            h('span', { className: 'ddm-spinner ddm-spinner-sm', 'aria-hidden': 'true' }),
+            h('span', null, translate(wechat.error ? 'wechat.reactivationHint' : 'wechat.waitingInbound'))),
+          h('div', { className: 'ddm-wechat-actions' }, wechatReconnectButton))
+      } else if (wechatConnected) {
+        wechatContent = h(React.Fragment, null,
+          h('p', { className: 'ddm-hint' }, translate('wechat.connectedDesc')),
+          wechat.error ? h('p', { className: 'ddm-inline-error', role: 'alert' }, wechat.error) : null,
+          h('div', { className: 'ddm-wechat-actions' },
+            h('button', {
+              type: 'button', className: 'ddm-btn', 'data-primary': 'true', onClick: handleWechatTest, disabled: busy !== '',
+            },
+              busy === 'wechat-test' ? h('span', { className: 'ddm-spinner ddm-spinner-xs', 'aria-hidden': 'true' }) : null,
+              translate(busy === 'wechat-test' ? 'wechat.testing' : 'wechat.test')),
+            wechatReconnectButton))
+      } else {
+        wechatContent = h(React.Fragment, null,
+          wechat.error
+            ? h('p', { className: 'ddm-inline-error', role: 'alert' }, wechat.error)
+            : h('p', { className: 'ddm-hint' }, translate('wechat.disconnectedDesc')),
+          h('div', { className: 'ddm-wechat-actions' }, wechatConnectButton))
+      }
+
+      const wechatLast = wechat.lastNotification && typeof wechat.lastNotification === 'object' ? wechat.lastNotification : null
+      const wechatLastNode = wechatLast ? h('p', {
+        className: 'ddm-wechat-last', 'data-status': wechatLast.status === 'sent' ? 'sent' : 'failed', role: 'status',
+      }, [
+        translate(wechatLast.status === 'sent' ? 'wechat.lastSent' : 'wechat.lastFailed'),
+        translate(wechatLast.kind === 'test' ? 'wechat.lastTest' : 'wechat.lastLead'),
+        wechatLast.at ? formatTime(wechatLast.at) : '',
+        wechatLast.error || '',
+      ].filter(Boolean).join(' · ')) : null
+      const wechatPending = Number(wechat.pendingCount) > 0
+        ? h('p', { className: 'ddm-hint' }, translate('wechat.pendingPrefix') + ' ' + String(wechat.pendingCount))
+        : null
+      const wechatCard = h('section', { className: 'ddm-card ddm-card-pad', 'aria-label': translate('wechat.title') },
+        CardHead({ t: translate, title: translate('wechat.title'), desc: translate('wechat.desc') }),
+        h('div', { className: 'ddm-wechat-body' },
+          h('div', { className: 'ddm-wechat-status' },
+            h('span', { className: 'ddm-pill', 'data-tone': wechatTone },
+              h('span', { className: 'ddm-dot', 'aria-hidden': 'true' }),
+              translate('wechat.state.' + wechatState))),
+          wechatContent,
+          wechatLastNode,
+          wechatPending,
+          h('div', { className: 'ddm-setting-switch' },
+            h('div', { className: 'ddm-setting-switch-text' },
+              h('span', { className: 'ddm-label' }, translate('wechat.autoNotify')),
+              h('span', { className: 'ddm-hint' }, translate('wechat.autoNotifyDesc'))),
+            h('button', {
+              type: 'button', role: 'switch', className: 'ddm-switch',
+              'aria-checked': wechatNotifyOn, 'aria-label': translate('wechat.autoNotify'),
+              'data-on': wechatNotifyOn ? 'true' : 'false', disabled: busy !== '',
+              onClick: handleWechatNotifyToggle,
+            }, h('span', { className: 'ddm-knob', 'aria-hidden': 'true' })))))
+
       const previewMode = preview && MODE_KEYS.has(preview.mode) ? translate('mode.' + preview.mode) : ''
       const previewNote = preview
         ? (preview.noteCode && NOTE_CODES.has(preview.noteCode) ? translate('note.' + preview.noteCode) : String(preview.note || ''))
@@ -1223,7 +1468,9 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
               h('div', { className: 'ddm-grid' },
                 h('div', { className: 'ddm-stack' }, kbCard, previewCard),
                 h('div', { className: 'ddm-stack' }, settingsCard)),
-              h('div', { className: 'ddm-results' }, leadsCard, recentCard)))))
+              h('div', { className: 'ddm-results' },
+                h('div', { className: 'ddm-stack' }, wechatCard, leadsCard),
+                recentCard)))))
     }
 
     function SafePanel(props) {

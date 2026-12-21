@@ -26,6 +26,7 @@ test('first run has simple safe defaults and an empty enterprise knowledge docum
   assert.equal(config.fallback, DEFAULT_FALLBACK)
   assert.equal(config.knowledge, '')
   assert.equal(config.collectContacts, true)
+  assert.equal(config.wechatNotify, true)
   assert.deepEqual(store.readState().leads, [])
   assert.equal('kb' in config, false)
   assert.match(readFileSync(join(directory, 'settings.json'), 'utf8'), /"enabled": false/)
@@ -73,6 +74,10 @@ test('settings validation rejects bad values instead of silently clamping', t =>
     error => error instanceof AppError && error.code === 'INVALID_INPUT',
   )
   assert.throws(
+    () => normalizeSettingsPatch(current, { wechatNotify: 'yes' }),
+    error => error instanceof AppError && error.code === 'INVALID_INPUT',
+  )
+  assert.throws(
     () => normalizeSettingsPatch(current, { persona: 'x'.repeat(LIMITS.persona + 1) }),
     error => error instanceof AppError && error.code === 'FIELD_TOO_LONG',
   )
@@ -81,12 +86,14 @@ test('settings validation rejects bad values instead of silently clamping', t =>
     fallback: ' 我稍后回复你。 ',
     allowlist: '小红，小李\n小红',
     collectContacts: false,
+    wechatNotify: false,
     intervalSec: '30',
   })
   assert.equal(next.persona, '简短、真诚。')
   assert.equal(next.fallback, '我稍后回复你。')
   assert.equal(next.intervalSec, 30)
   assert.equal(next.collectContacts, false)
+  assert.equal(next.wechatNotify, false)
   assert.equal(next.knowledge, '【发货】当天发货。')
   assert.equal(next.revision, current.revision + 1)
 })
