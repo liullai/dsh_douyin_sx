@@ -66,13 +66,15 @@ window.__ModuleLoader__.load({
       'settings.fallbackLabel': '未命中知识库时回复',
       'settings.fallbackDesc': '知识库里没有答案时发送这句话，避免答非所问。',
       'settings.fallbackPlaceholder': '例如：这个问题我暂时不太确定，换个问题问我吧～',
+      'settings.collectLabel': '收集用户联系方式',
+      'settings.collectDesc': 'AI 判断用户是否留下联系方式，并记录到下方「留联系方式」区域。关闭并保存后不再新增，已有记录保留。',
       'settings.save': '保存设置',
       'settings.unsaved': '有未保存的修改',
       'settings.advancedOpen': '更多设置',
       'settings.advancedClose': '收起更多设置',
       'settings.allowlistLabel': '只回复这些用户（选填）',
-      'settings.allowlistPlaceholder': '用逗号分隔昵称；留空表示回复所有最近会话',
-      'settings.allowlistDesc': '留空最简单：所有进入抖音消息列表的最近会话都会被检查。',
+      'settings.allowlistPlaceholder': '用逗号分隔昵称；留空表示回复所有未读会话',
+      'settings.allowlistDesc': '留空最简单：所有带未读标记的会话都会被处理。',
       'settings.intervalLabel': '检查未读私信的间隔',
       'settings.intervalUnit': '秒',
       'settings.intervalDesc': '默认 15 秒。太频繁可能被平台限制，建议不低于 10 秒。',
@@ -88,6 +90,12 @@ window.__ModuleLoader__.load({
       'recent.status.sent': '已发送',
       'recent.status.failed': '发送未确认',
       'recent.status.skipped': '已跳过',
+      'leads.title': '留联系方式',
+      'leads.desc': '展示 AI 从用户回复中识别出的联系方式，只保存在本机。',
+      'leads.empty': '还没有用户留下联系方式。',
+      'leads.nickname': '昵称',
+      'leads.contact': '联系方式',
+      'leads.more': '显示最近 20 条；本机最多保留 200 条。',
       'mode.ai': 'AI 润色',
       'mode.fallback': '未命中兜底',
       'preview.title': '回复预览',
@@ -98,6 +106,7 @@ window.__ModuleLoader__.load({
       'preview.none': '没有命中知识库，将发送兜底回复',
       'preview.noReply': '没有命中知识库，也没有设置兜底回复，因此不会发送。',
       'preview.evidenceLabel': '依据（原文摘录）',
+      'preview.contactLabel': '识别到联系方式',
       'preview.unsaved': '请先保存企业资料和人设设置，再生成预览。',
       'note.KB_EMPTY': '知识库为空。',
       'note.AI_DECLINED': 'AI 判断企业资料没有直接答案，已使用兜底回复。',
@@ -207,13 +216,15 @@ window.__ModuleLoader__.load({
       'settings.fallbackLabel': 'Reply when the knowledge base has no answer',
       'settings.fallbackDesc': 'Send this when no knowledge entry fits, instead of guessing.',
       'settings.fallbackPlaceholder': 'For example: I’m not sure about that yet. Try asking something else.',
+      'settings.collectLabel': 'Collect customer contact details',
+      'settings.collectDesc': 'The AI checks whether a customer left contact details and lists them under “Contact details” below. When off and saved, no new entries are added; existing ones are kept.',
       'settings.save': 'Save settings',
       'settings.unsaved': 'Unsaved changes',
       'settings.advancedOpen': 'More settings',
       'settings.advancedClose': 'Hide more settings',
       'settings.allowlistLabel': 'Only reply to these users (optional)',
-      'settings.allowlistPlaceholder': 'Comma-separated nicknames; leave empty for all recent conversations',
-      'settings.allowlistDesc': 'Leaving this empty is simplest: every recent conversation in Douyin Messages is checked.',
+      'settings.allowlistPlaceholder': 'Comma-separated nicknames; leave empty for all unread conversations',
+      'settings.allowlistDesc': 'Leaving this empty is simplest: every conversation with an unread badge is handled.',
       'settings.intervalLabel': 'Check for unread DMs every',
       'settings.intervalUnit': 'seconds',
       'settings.intervalDesc': 'Default is 15 seconds. Very frequent checks may trigger platform limits; 10 seconds or more is recommended.',
@@ -229,6 +240,12 @@ window.__ModuleLoader__.load({
       'recent.status.sent': 'Sent',
       'recent.status.failed': 'Send unconfirmed',
       'recent.status.skipped': 'Skipped',
+      'leads.title': 'Contact details',
+      'leads.desc': 'Contact details the AI detected in customer replies; stored only on this device.',
+      'leads.empty': 'No customer contact details yet.',
+      'leads.nickname': 'Nickname',
+      'leads.contact': 'Contact details',
+      'leads.more': 'Shows the latest 20; up to 200 are kept on this device.',
       'mode.ai': 'AI wording',
       'mode.fallback': 'Fallback',
       'preview.title': 'Reply preview',
@@ -239,6 +256,7 @@ window.__ModuleLoader__.load({
       'preview.none': 'No knowledge matched; the fallback reply will be sent',
       'preview.noReply': 'No knowledge matched and no fallback is set, so nothing would be sent.',
       'preview.evidenceLabel': 'Evidence (verbatim excerpt)',
+      'preview.contactLabel': 'Recognized contact details',
       'preview.unsaved': 'Save company knowledge and settings before generating a preview.',
       'note.KB_EMPTY': 'The knowledge base is empty.',
       'note.AI_DECLINED': 'The AI found no direct answer in the company knowledge; the fallback was used.',
@@ -407,6 +425,9 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 .ddm-disclosure { display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px; padding:7px 0; border:0; background:transparent; color:var(--dsw-alias-label-secondary); font:inherit; font-size:12px; line-height:18px; cursor:pointer; text-align:left; }
 .ddm-disclosure:disabled { opacity:.5; cursor:default; }
 .ddm-advanced { display:flex; flex-direction:column; gap:14px; padding-top:2px; }
+.ddm-setting-switch { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.ddm-setting-switch-text { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.ddm-setting-switch .ddm-switch { flex:none; margin-top:2px; }
 .ddm-interval-row { display:flex; align-items:center; gap:8px; }
 .ddm-interval-row .ddm-input { width:92px; text-align:center; }
 .ddm-footnote { font-size:12px; line-height:18px; color:var(--dsw-alias-label-secondary); margin:0; }
@@ -424,6 +445,14 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 .ddm-log-label { color:var(--dsw-alias-label-secondary); margin-right:6px; font-size:11.5px; }
 .ddm-log-reply { padding:7px 10px; border-radius:8px; background:color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent); }
 .ddm-log-meta { font-size:11.5px; line-height:17px; color:var(--dsw-alias-label-secondary); overflow-wrap:anywhere; }
+.ddm-leads-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.ddm-leads-table th { padding:0 10px 8px 0; text-align:left; font-size:11.5px; line-height:17px; font-weight:600; color:var(--dsw-alias-label-secondary); border-bottom:1px solid var(--dsw-alias-border-l1); }
+.ddm-leads-table td { padding:10px 10px 10px 0; vertical-align:top; font-size:12.5px; line-height:19px; border-bottom:1px solid var(--dsw-alias-border-l1); white-space:pre-wrap; overflow-wrap:anywhere; }
+.ddm-leads-table tr:last-child td { border-bottom:0; padding-bottom:2px; }
+.ddm-leads-table th:first-child, .ddm-leads-table td:first-child { width:36%; }
+.ddm-lead-nickname { font-weight:600; color:var(--dsw-alias-label-primary); }
+.ddm-lead-contact { color:var(--dsw-alias-label-primary); font-variant-numeric:tabular-nums; }
+.ddm-leads-note { margin-top:10px; }
 .ddm-preview-row { display:flex; align-items:stretch; gap:10px; }
 .ddm-preview-row .ddm-input { flex:1; min-width:0; }
 .ddm-preview-result { display:flex; flex-direction:column; gap:8px; margin-top:14px; padding:14px 16px; border-radius:12px; border:1px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-base); }
@@ -431,6 +460,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
 .ddm-preview-reply { font-size:13.5px; line-height:21px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .ddm-preview-empty { font-size:12px; line-height:18px; color:var(--dsw-alias-label-secondary); }
 .ddm-preview-sources { display:flex; flex-direction:column; gap:5px; padding-top:9px; border-top:1px solid var(--dsw-alias-border-l1); }
+.ddm-preview-contact { display:flex; flex-direction:column; gap:4px; padding-top:9px; border-top:1px solid var(--dsw-alias-border-l1); font-size:12.5px; line-height:19px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .ddm-preview-source { display:flex; flex-direction:column; gap:2px; }
 .ddm-preview-source-q { font-size:11.5px; line-height:17px; color:var(--dsw-alias-label-secondary); }
 .ddm-preview-source-a { font-size:12.5px; line-height:19px; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -500,6 +530,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
         persona: String(config?.persona || ''),
         fallback: String(config?.fallback || ''),
         allowlist: String(config?.allowlist || ''),
+        collectContacts: config?.collectContacts !== false,
         intervalSec: String(config?.intervalSec ?? 15),
       }
     }
@@ -603,7 +634,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
       const translate = typeof t === 'function' ? t : key => key
       const [status, setStatus] = React.useState(null)
       const [config, setConfig] = React.useState(null)
-      const [settings, setSettings] = React.useState({ persona: '', fallback: '', allowlist: '', intervalSec: '15' })
+      const [settings, setSettings] = React.useState({ persona: '', fallback: '', allowlist: '', collectContacts: true, intervalSec: '15' })
       const [dirty, setDirty] = React.useState(false)
       const [busy, setBusy] = React.useState('')
       const [notice, setNotice] = React.useState(null)
@@ -798,6 +829,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
               persona: settings.persona,
               fallback: settings.fallback,
               allowlist: settings.allowlist,
+              collectContacts: settings.collectContacts === true,
               intervalSec: interval,
             },
           })
@@ -875,6 +907,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
       const enabled = config.enabled === true
       const modelAvailable = status.model?.available === true
       const logs = Array.isArray(status.logs) ? status.logs.slice(0, 8) : []
+      const leads = Array.isArray(status.leads) ? status.leads.slice(0, 20) : []
       const loggedIn = connection.loggedIn === true
       const connecting = connection.connecting === true || busy === 'connect'
       const baselineDone = enabled && engine.baselineReady === true
@@ -1037,6 +1070,18 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
               disabled: busy !== '',
               onChange: event => updateDraft('fallback', event.target.value),
             })),
+          h('div', { className: 'ddm-setting-switch' },
+            h('div', { className: 'ddm-setting-switch-text' },
+              h('span', { className: 'ddm-label' }, translate('settings.collectLabel')),
+              h('span', { className: 'ddm-hint' }, translate('settings.collectDesc'))),
+            h('button', {
+              type: 'button', role: 'switch', className: 'ddm-switch',
+              'aria-checked': settings.collectContacts === true,
+              'aria-label': translate('settings.collectLabel'),
+              'data-on': settings.collectContacts === true ? 'true' : 'false',
+              disabled: busy !== '',
+              onClick: () => updateDraft('collectContacts', settings.collectContacts !== true),
+            }, h('span', { className: 'ddm-knob', 'aria-hidden': 'true' }))),
           h('div', null,
             h('button', {
               type: 'button', className: 'ddm-disclosure', 'aria-expanded': advanced,
@@ -1103,6 +1148,20 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
         CardHead({ t: translate, title: translate('recent.title'), desc: translate('recent.desc') }),
         logList)
 
+      const leadsBody = leads.length === 0
+        ? h('p', { className: 'ddm-footnote' }, translate('leads.empty'))
+        : h('table', { className: 'ddm-leads-table', 'aria-label': translate('leads.title') },
+            h('thead', null, h('tr', null,
+              h('th', { scope: 'col' }, translate('leads.nickname')),
+              h('th', { scope: 'col' }, translate('leads.contact')))),
+            h('tbody', null, leads.map(lead => h('tr', { key: String(lead.id || (lead.nickname + ':' + lead.contact)) },
+              h('td', { className: 'ddm-lead-nickname' }, lead.nickname || '—'),
+              h('td', { className: 'ddm-lead-contact' }, lead.contact || '—')))))
+      const leadsCard = h('section', { className: 'ddm-card ddm-card-pad', 'aria-label': translate('leads.title') },
+        CardHead({ t: translate, title: translate('leads.title'), desc: translate('leads.desc') }),
+        leadsBody,
+        leads.length > 0 ? h('p', { className: 'ddm-footnote ddm-leads-note' }, translate('leads.more')) : null)
+
       const previewMode = preview && MODE_KEYS.has(preview.mode) ? translate('mode.' + preview.mode) : ''
       const previewNote = preview
         ? (preview.noteCode && NOTE_CODES.has(preview.noteCode) ? translate('note.' + preview.noteCode) : String(preview.note || ''))
@@ -1120,7 +1179,10 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
           : h('div', { className: 'ddm-preview-empty' }, translate('preview.noReply')),
         preview.evidence ? h('div', { className: 'ddm-preview-sources' },
           h('span', { className: 'ddm-label' }, translate('preview.evidenceLabel')),
-          h('div', { className: 'ddm-preview-source-a' }, preview.evidence)) : null) : null
+          h('div', { className: 'ddm-preview-source-a' }, preview.evidence)) : null,
+        preview.contact ? h('div', { className: 'ddm-preview-contact' },
+          h('span', { className: 'ddm-label' }, translate('preview.contactLabel')),
+          h('div', null, preview.contact)) : null) : null
 
       const previewBlocked = knowledgeDirty || dirty
       const previewDisabled = busy !== '' || !previewText.trim() || previewBlocked || !hasKnowledge
@@ -1156,7 +1218,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
               steps,
               h('div', { className: 'ddm-grid' },
                 h('div', { className: 'ddm-stack' }, kbCard, previewCard),
-                h('div', { className: 'ddm-stack' }, settingsCard, recentCard))))))
+                h('div', { className: 'ddm-stack' }, settingsCard, leadsCard, recentCard))))))
     }
 
     function SafePanel(props) {

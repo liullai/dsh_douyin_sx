@@ -25,6 +25,8 @@ test('first run has simple safe defaults and an empty enterprise knowledge docum
   assert.equal(config.intervalSec, 15)
   assert.equal(config.fallback, DEFAULT_FALLBACK)
   assert.equal(config.knowledge, '')
+  assert.equal(config.collectContacts, true)
+  assert.deepEqual(store.readState().leads, [])
   assert.equal('kb' in config, false)
   assert.match(readFileSync(join(directory, 'settings.json'), 'utf8'), /"enabled": false/)
 })
@@ -67,6 +69,10 @@ test('settings validation rejects bad values instead of silently clamping', t =>
     error => error instanceof AppError && error.code === 'INVALID_INPUT',
   )
   assert.throws(
+    () => normalizeSettingsPatch(current, { collectContacts: 'yes' }),
+    error => error instanceof AppError && error.code === 'INVALID_INPUT',
+  )
+  assert.throws(
     () => normalizeSettingsPatch(current, { persona: 'x'.repeat(LIMITS.persona + 1) }),
     error => error instanceof AppError && error.code === 'FIELD_TOO_LONG',
   )
@@ -74,11 +80,13 @@ test('settings validation rejects bad values instead of silently clamping', t =>
     persona: ' 简短、真诚。 ',
     fallback: ' 我稍后回复你。 ',
     allowlist: '小红，小李\n小红',
+    collectContacts: false,
     intervalSec: '30',
   })
   assert.equal(next.persona, '简短、真诚。')
   assert.equal(next.fallback, '我稍后回复你。')
   assert.equal(next.intervalSec, 30)
+  assert.equal(next.collectContacts, false)
   assert.equal(next.knowledge, '【发货】当天发货。')
   assert.equal(next.revision, current.revision + 1)
 })
@@ -119,4 +127,32 @@ test('seen fingerprints and recent logs are bounded, persisted, and retain evide
   assert.equal(reloaded.readState().logs.at(-1).noteCode, 'NO_FALLBACK')
   assert.equal(reloaded.readState().logs.at(-1).evidence, '')
   assert.equal(reloaded.hasSeen('peer:1', fingerprint(LIMITS.seenPerContact + 4)), true)
+})
+
+test('contact leads are deduplicated, bounded, normalized and persisted', t => {
+  const { store, directory } = temporaryStore(t)
+  const first = store.appendLead({ nickname: ' 小红 ', contact: ' 微信   xh_123 ', at: 1000 })
+  assert.equal(first.added, true)
+  assert.equal(first.lead.nickname, '小红')
+  assert.equal(first.lead.contact, '微信 xh_123')
+  assert.equal(first.lead.at, 1000)
+
+  const duplicate = store.appendLead({ nickname: '小红', contact: '微信 xh_123', at: 2000 })
+  assert.equal(duplicate.added, false)
+  assert.equal(store.readState().leads.length, 1)
+  assert.equal(store.appendLead({ nickname: '小红', contact: '13800138000' }).added, true)
+  assert.equal(store.appendLead({ nickname: '', contact: 'x' }).added, false)
+  assert.equal(store.readState().leads.length, 2)
+
+  for (let index = 0; index < LIMITS.leads + 3; index += 1) {
+    store.appendLead({ nickname: '用户' + index, contact: '138' + String(index).padStart(8, '0') })
+  }
+  const leads = store.readState().leads
+  assert.equal(leads.length, LIMITS.leads)
+  assert.equal(leads.at(-1).nickname, '用户' + (LIMITS.leads + 2))
+
+  const reloaded = new Store(directory).readState().leads
+  assert.equal(reloaded.length, LIMITS.leads)
+  assert.equal(reloaded.at(-1).contact, '138' + String(LIMITS.leads + 2).padStart(8, '0'))
+  assert.ok(reloaded.every(lead => lead.id && lead.nickname && lead.contact))
 })

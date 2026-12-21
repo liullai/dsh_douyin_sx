@@ -83,7 +83,7 @@ class FakeBrowser {
   }
 }
 
-function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOWLEDGE, fallback = FALLBACK } = {}) {
+function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOWLEDGE, fallback = FALLBACK, collectContacts = true } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'dsh-ddm-engine-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const store = new Store(directory)
@@ -92,6 +92,7 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
     persona: '亲切、简短，偶尔用～。',
     fallback,
     allowlist,
+    collectContacts,
     knowledge,
   })
   const initialConversations = conversations || {
@@ -247,6 +248,61 @@ test('a new DM gets one AI reply grounded in the enterprise document, and repeat
   assert.equal(h.browser.sendAttempts.length, 2)
   assert.equal(h.llm.calls.length, 2)
   assert.equal(h.store.readState().logs.length, 2)
+})
+
+test('a contact left in an unread DM is stored separately with nickname and detail, deduplicated and kept out of logs', async t => {
+  const h = makeHarness(t)
+  await h.engine.runPoll('baseline')
+  h.llm.behavior = {
+    type: 'json',
+    payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY, contact: '138 0013 8000' },
+  }
+  h.browser.addInbound('peer:xiaohong', '我的手机号是 138 0013 8000，请问什么时候发货？')
+  const result = await h.engine.runPoll('test')
+  assert.equal(result.replied, 1)
+  let state = h.store.readState()
+  assert.equal(state.leads.length, 1)
+  assert.equal(state.leads[0].nickname, '小红')
+  assert.equal(state.leads[0].contact, '138 0013 8000')
+
+  h.browser.addInbound('peer:xiaohong', '我的手机号是 138 0013 8000')
+  await h.engine.runPoll('test')
+  state = h.store.readState()
+  assert.equal(state.logs.length, 2)
+  assert.equal(state.leads.length, 1)
+})
+
+test('a contact is still stored when the AI declines the factual question and the fallback is sent', async t => {
+  const h = makeHarness(t)
+  await h.engine.runPoll('baseline')
+  h.llm.behavior = {
+    type: 'json',
+    payload: { supported: false, evidence: '', reply: '', contact: '微信 xh_123' },
+  }
+  h.browser.addInbound('peer:xiaohong', '加我微信 xh_123，你们周末上班吗？')
+  const result = await h.engine.runPoll('test')
+  assert.equal(result.replied, 1)
+  assert.equal(h.browser.sendAttempts.at(-1).text, FALLBACK)
+  const state = h.store.readState()
+  assert.equal(state.logs.at(-1).noteCode, 'AI_DECLINED')
+  assert.equal(state.leads.length, 1)
+  assert.equal(state.leads[0].nickname, '小红')
+  assert.equal(state.leads[0].contact, '微信 xh_123')
+})
+
+test('collectContacts=false disables AI contact extraction and stores no lead', async t => {
+  const h = makeHarness(t, { collectContacts: false })
+  await h.engine.runPoll('baseline')
+  h.llm.behavior = {
+    type: 'json',
+    payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY, contact: '13800138000' },
+  }
+  h.browser.addInbound('peer:xiaohong', '电话 13800138000，请问什么时候发货？')
+  const result = await h.engine.runPoll('test')
+  assert.equal(result.replied, 1)
+  assert.equal(h.store.readState().leads.length, 0)
+  assert.match(h.llm.calls[0].system, /联系方式收集已关闭/)
+  assert.match(h.llm.calls[0].system, /contact 都必须始终为空字符串/)
 })
 
 test('declines, model errors, malformed output and fabricated evidence all use the configured fallback', async t => {

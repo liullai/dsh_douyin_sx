@@ -111,9 +111,11 @@ test('settings updates keep the enterprise knowledge and increment the revision'
   const { runtime } = makeRuntime(t)
   runtime.updateConfig({ knowledge: KNOWLEDGE })
   const before = runtime.getConfig()
-  const next = runtime.updateConfig({ persona: '简洁、礼貌。', intervalSec: 20 })
+  const next = runtime.updateConfig({ persona: '简洁、礼貌。', intervalSec: 20, collectContacts: false })
   assert.equal(next.persona, '简洁、礼貌。')
   assert.equal(next.intervalSec, 20)
+  assert.equal(next.collectContacts, false)
+  assert.equal(runtime.status().config.collectContacts, false)
   assert.equal(next.knowledge, KNOWLEDGE)
   assert.equal(next.revision, before.revision + 1)
   assert.equal(runtime.status().config.revision, next.revision)
@@ -136,14 +138,16 @@ test('reply preview runs the same grounded engine without sending and reports th
   await assert.rejects(() => runtime.previewReply('你好'), error => error instanceof AppError && error.code === 'KB_REQUIRED')
   runtime.updateConfig({ knowledge: KNOWLEDGE })
   llm.stream = async function* () {
-    yield { type: 'text-delta', text: JSON.stringify({ supported: true, evidence: EVIDENCE, reply: '亲，四点前下单当天发货哦～' }) }
+    yield { type: 'text-delta', text: JSON.stringify({ supported: true, evidence: EVIDENCE, reply: '亲，四点前下单当天发货哦～', contact: '微信 xh_123' }) }
     yield { type: 'finish', reason: { kind: 'stop' } }
   }
   const preview = await runtime.previewReply('请问什么时候发货？')
   assert.equal(preview.reply, '亲，四点前下单当天发货哦～')
   assert.equal(preview.mode, 'ai')
   assert.equal(preview.evidence, EVIDENCE)
+  assert.equal(preview.contact, '微信 xh_123')
   assert.equal(preview.noteCode, '')
+  assert.equal(runtime.status().leads.length, 0)
   assert.equal(browser.open, false)
 
   llm.stream = async function* () {
@@ -155,4 +159,9 @@ test('reply preview runs the same grounded engine without sending and reports th
   assert.equal(declined.mode, 'fallback')
   assert.equal(declined.evidence, '')
   assert.equal(declined.noteCode, 'AI_DECLINED')
+
+  runtime.store.appendLead({ nickname: '小红', contact: '微信 xh_123' })
+  runtime.store.appendLead({ nickname: '小李', contact: '13800138000' })
+  const leads = runtime.status().leads
+  assert.deepEqual(leads.map(lead => [lead.nickname, lead.contact]), [['小李', '13800138000'], ['小红', '微信 xh_123']])
 })
