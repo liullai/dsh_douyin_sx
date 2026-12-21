@@ -87,7 +87,7 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
   const browser = new FakeBrowser(conversations || {
     'peer:xiaohong': {
       key: 'peer:xiaohong', name: '小红', peerId: 'xiaohong', conversationId: 'conv-xh',
-      messages: [inbound('in-a', '你好'), inbound('in-b', '你们什么时候发货？')],
+      messages: [outbound('out-a', '您好')],
     },
     'peer:xiaoli': {
       key: 'peer:xiaoli', name: '小李', peerId: 'xiaoli', conversationId: 'conv-xl',
@@ -121,22 +121,35 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
   return { store, browser, llm, model, engine, directory }
 }
 
-test('the first enabled scan is a baseline: old unanswered DMs are never sent replies', async t => {
-  const h = makeHarness(t)
+test('the first enabled scan replies to already-unanswered DMs instead of marking them handled', async t => {
+  const h = makeHarness(t, {
+    conversations: {
+      'peer:xiaohong': {
+        key: 'peer:xiaohong', name: '小红', peerId: 'xiaohong', conversationId: 'conv-xh',
+        messages: [inbound('in-a', '你好'), inbound('in-b', '你们什么时候发货？')],
+      },
+    },
+  })
   assert.equal(trailingInboundMessages(h.browser.conversations['peer:xiaohong'].messages).length, 2)
   const result = await h.engine.runPoll('test')
   assert.equal(result.ok, true)
   assert.equal(result.baseline, true)
   assert.equal(result.baselineReady, true)
-  assert.equal(result.replied, 0)
-  assert.equal(h.browser.sendAttempts.length, 0)
-  assert.equal(h.llm.calls.length, 0)
-  assert.equal(h.store.readState().logs.length, 0)
+  assert.equal(result.replied, 1)
+  assert.equal(h.browser.sendAttempts.length, 1)
+  assert.equal(h.browser.sendAttempts[0].text, AI_REPLY)
+  assert.equal(h.llm.calls.length, 1)
+  assert.equal(h.store.readState().logs.length, 1)
+  assert.equal(h.store.readState().logs[0].status, 'sent')
+  assert.match(h.store.readState().logs[0].incoming, /你好/)
+  assert.match(h.store.readState().logs[0].incoming, /你们什么时候发货/)
 
   const again = await h.engine.runPoll('test')
   assert.equal(again.ok, true)
   assert.equal(again.baseline, false)
-  assert.equal(h.browser.sendAttempts.length, 0)
+  assert.equal(again.replied, 0)
+  assert.equal(h.browser.sendAttempts.length, 1)
+  assert.equal(h.store.readState().logs.length, 1)
 })
 
 test('a new DM gets one AI reply grounded in the enterprise document, and repeated text later is new again', async t => {
@@ -238,7 +251,7 @@ test('declines, model errors, malformed output and fabricated evidence all use t
   assert.equal(h.browser.sendAttempts.length, 5)
 })
 
-test('with no fallback configured, an unanswered DM is claimed and logged without sending anything', async t => {
+test('with no fallback configured, an unanswered DM is skipped, logged once, and stays retryable', async t => {
   const h = makeHarness(t, {
     fallback: '',
     conversations: {
@@ -259,8 +272,10 @@ test('with no fallback configured, an unanswered DM is claimed and logged withou
   assert.equal(log.reply, '')
   assert.equal(log.mode, 'none')
   assert.equal(log.noteCode, 'NO_FALLBACK')
+  assert.equal(h.store.readState().seen['peer:xiaohong'], undefined)
 
-  await h.engine.runPoll('test')
+  const retry = await h.engine.runPoll('test')
+  assert.equal(retry.replied, 0)
   assert.equal(h.store.readState().logs.length, 1)
   assert.equal(h.browser.sendAttempts.length, 0)
 })
@@ -321,25 +336,27 @@ test('allowlist filters who is opened; send failures are claimed once and never 
   assert.equal(h.browser.sendAttempts.length, attemptsAfterFailure)
 })
 
-test('a baseline with an unreadable conversation stays pending and retries instead of answering stale DMs', async t => {
+test('an unreadable conversation leaves the first scan incomplete and is answered on a later check', async t => {
   const h = makeHarness(t, { allowlist: '小红' })
   h.browser.openErrors.add('peer:xiaohong')
-  const first = await h.engine.runPoll('baseline')
+  const first = await h.engine.runPoll('test')
   assert.equal(first.ok, true)
   assert.equal(first.baselineReady, false)
   assert.equal(first.scanErrors, 1)
   assert.equal(h.engine.getLive().baselineReady, false)
   assert.equal(h.engine.getLive().lastErrorCode, 'BASELINE_INCOMPLETE')
   assert.equal(h.llm.calls.length, 0)
+  assert.equal(h.browser.sendAttempts.length, 0)
 
   h.browser.addInbound('peer:xiaohong', '这是刚发来的新问题：什么时候发货？')
   h.browser.openErrors.clear()
-  const second = await h.engine.runPoll('baseline')
+  const second = await h.engine.runPoll('test')
   assert.equal(second.baselineReady, true)
-  assert.equal(h.browser.sendAttempts.length, 0)
+  assert.equal(second.replied, 1)
+  assert.equal(h.browser.sendAttempts.length, 1)
+  assert.equal(h.llm.calls.length, 1)
 
-  h.browser.addInbound('peer:xiaohong', '再问一次什么时候发货？')
   const third = await h.engine.runPoll('test')
-  assert.equal(third.replied, 1)
+  assert.equal(third.replied, 0)
   assert.equal(h.browser.sendAttempts.length, 1)
 })

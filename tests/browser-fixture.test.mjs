@@ -50,6 +50,9 @@ test('real browser selectors read, switch, send and verify a reply on the local 
     assert.equal(server.state.conversations[0].messages.at(-1).from, 'me')
     assert.equal(server.state.conversations[0].messages.at(-1).text, reply)
 
+    // Simulate a real page whose chat header does not expose a "title" class:
+    // switching must still be confirmed by the changed message history.
+    await page.evaluate(() => { document.getElementById('chat-title').className = 'chat-head-name' })
     await browser.openConversation(page, xiaoli)
     const second = await browser.snapshot(page)
     assert.deepEqual(second.map(message => [message.direction, message.text]), [['outbound', '您好，已处理。']])
@@ -70,7 +73,7 @@ test('real browser selectors read, switch, send and verify a reply on the local 
   }
 })
 
-test('engine + real browser fixture: baseline first, then one AI reply to a new DM', { skip, timeout: 90000 }, async t => {
+test('engine + real browser fixture: replies to an existing unanswered DM, then a new DM, without duplicates', { skip, timeout: 90000 }, async t => {
   const server = await startFixtureServer()
   const directory = mkdtempSync(join(tmpdir(), 'dsh-ddm-e2e-'))
   const browser = new DouyinBrowser({
@@ -114,23 +117,38 @@ test('engine + real browser fixture: baseline first, then one AI reply to a new 
     })
 
     const initialLength = server.state.conversations[0].messages.length
-    const baseline = await engine.runPoll('baseline')
-    assert.equal(baseline.ok, true)
-    assert.equal(baseline.baseline, true)
-    assert.equal(baseline.baselineReady, true)
-    assert.equal(baseline.replied, 0)
-    assert.equal(llm.calls, 0)
-    assert.equal(server.state.conversations[0].messages.length, initialLength)
+    const first = await engine.runPoll('first')
+    assert.equal(first.ok, true)
+    assert.equal(first.baseline, true)
+    assert.equal(first.baselineReady, true)
+    assert.equal(first.replied, 1)
+    assert.equal(llm.calls, 1)
+    let messages = server.state.conversations[0].messages
+    assert.equal(messages.length, initialLength + 1)
+    assert.equal(messages.at(-1).from, 'me')
+    assert.equal(messages.at(-1).text, '亲，四点前下单当天发货哦～')
+    let log = store.readState().logs.at(-1)
+    assert.equal(log.status, 'sent')
+    assert.equal(log.mode, 'ai')
+    assert.equal(log.contact, '小红')
+    assert.equal(log.evidence, '每天下午四点前下单，当天发货。')
+    assert.match(log.incoming, /你好/)
+    assert.match(log.incoming, /你们什么时候发货/)
+
+    const noDuplicate = await engine.runPoll('test')
+    assert.equal(noDuplicate.replied, 0)
+    assert.equal(llm.calls, 1)
+    assert.equal(server.state.conversations[0].messages.length, messages.length)
 
     await browser.page.evaluate(() => window.__fixture.pushInbound('peer-xiaohong', '请问你们几点发货呀？'))
     const result = await engine.runPoll('test')
     assert.equal(result.ok, true)
     assert.equal(result.replied, 1)
-    assert.equal(llm.calls, 1)
-    const messages = server.state.conversations[0].messages
+    assert.equal(llm.calls, 2)
+    messages = server.state.conversations[0].messages
     assert.equal(messages.at(-1).from, 'me')
     assert.equal(messages.at(-1).text, '亲，四点前下单当天发货哦～')
-    const log = store.readState().logs.at(-1)
+    log = store.readState().logs.at(-1)
     assert.equal(log.status, 'sent')
     assert.equal(log.mode, 'ai')
     assert.equal(log.contact, '小红')
@@ -139,7 +157,7 @@ test('engine + real browser fixture: baseline first, then one AI reply to a new 
 
     const again = await engine.runPoll('test')
     assert.equal(again.replied, 0)
-    assert.equal(llm.calls, 1)
+    assert.equal(llm.calls, 2)
     assert.equal(server.state.conversations[0].messages.length, messages.length)
   } finally {
     engine?.dispose()
