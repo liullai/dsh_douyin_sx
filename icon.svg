@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M18 5.75C10.4 5.75 5 10.55 5 16.9C5 20.45 6.8 23.45 9.7 25.45L8.65 30.1L13.9 27.55C15.25 27.85 16.6 28.05 18 28.05C25.6 28.05 31 23.3 31 16.9C31 10.55 25.6 5.75 18 5.75Z" fill="url(#ddm-bubble)"/>
+  <path d="M11.5 14.65H21.15M11.5 19.1H18.15" stroke="#FFFFFF" stroke-width="2.15" stroke-linecap="round"/>
+  <path d="M25.3 9.65L26.35 12.05L28.8 13.05L26.4 14.05L25.45 16.5L24.45 14.05L22 13.05L24.4 12.05L25.3 9.65Z" fill="#7EE4C2"/>
+  <defs>
+    <linearGradient id="ddm-bubble" x1="18" y1="5.75" x2="18" y2="29.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6DBEFF"/>
+      <stop offset="1" stop-color="#3653DD"/>
+    </linearGradient>
+  </defs>
+</svg>

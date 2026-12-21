@@ -1,0 +1,39 @@
+# Third-party notice
+
+This project is an independent, focused implementation. The browser DOM
+observation approach for Douyin's web message page (conversation rows, message
+bubbles, direction detection, and the need to confirm a sent outbound bubble)
+was adapted from the open-source project
+[`kdcadmin/dsh_douyin_tools`](https://github.com/kdcadmin/dsh_douyin_tools)
+(package `dsh-douyin-life`, Copyright © 2026 TiAmoSS), licensed under the MIT
+License below. The original project's large MCP server, configuration format,
+persona/memory system, and other Douyin features are not included here.
+
+## dsh-douyin_tools — MIT License
+
+Copyright (c) 2026 TiAmoSS
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## playwright-core
+
+The optional browser launcher dependency
+[`playwright-core`](https://github.com/microsoft/playwright) is distributed
+under the Apache License 2.0. It is installed from npm via the dependency
+declared in `package.json`; its source is not bundled in this repository.
