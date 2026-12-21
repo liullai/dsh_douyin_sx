@@ -4,6 +4,7 @@ function initialConversations() {
   return [
     {
       peerId: 'peer-xiaohong', conversationId: 'conv-xiaohong', name: '小红',
+      unreadCount: 2,
       messages: [
         { from: 'them', text: '你好', id: 'seed-1' },
         { from: 'them', text: '你们什么时候发货？', id: 'seed-2' },
@@ -11,6 +12,7 @@ function initialConversations() {
     },
     {
       peerId: 'peer-xiaoli', conversationId: 'conv-xiaoli', name: '小李',
+      unreadCount: 0,
       messages: [{ from: 'me', text: '您好，已处理。', id: 'seed-3' }],
     },
   ]
@@ -39,6 +41,7 @@ header { height: 58px; display: flex; align-items: center; justify-content: flex
 .ConversationItem { display: block; padding: 12px 14px; border-top: 1px solid #f0f0f0; cursor: pointer; }
 .ConversationItemtitle { display: block; font-weight: 600; line-height: 22px; }
 .ConversationItempreview { display: block; margin-top: 3px; color: #777; font-size: 12px; }
+.ConversationItemUnReadCountim-saas-unreadCountBadge { display: inline-block; margin-top: 3px; padding: 0 6px; border-radius: 9px; background: #fe2c55; color: white; font-size: 11px; line-height: 18px; }
 .chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .chat-title { height: 46px; display: flex; align-items: center; padding: 0 16px; font-weight: 600; border-bottom: 1px solid #eee; }
 #messages { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 9px; }
@@ -90,8 +93,16 @@ function renderConversations() {
     preview.textContent = last ? last.text : '暂无消息';
     row.appendChild(title);
     row.appendChild(preview);
+    if (conversation.unreadCount > 0) {
+      const badge = document.createElement('span');
+      badge.className = 'ConversationItemUnReadCountim-saas-unreadCountBadge';
+      badge.textContent = String(conversation.unreadCount);
+      row.appendChild(badge);
+    }
     row.addEventListener('click', () => {
       selectedPeerId = conversation.peerId;
+      conversation.unreadCount = 0;
+      renderConversations();
       renderChat();
     });
     list.appendChild(row);
@@ -126,8 +137,10 @@ byId('editor').addEventListener('keydown', event => {
   const text = editor.value.trim();
   const conversation = current();
   if (!text || !conversation) return;
+  conversation.unreadCount = 0;
   conversation.messages.push({ from: 'me', text, id: 'local-' + Date.now() });
   editor.value = '';
+  renderConversations();
   renderChat();
   fetch('/__fixture/send', {
     method: 'POST', headers: { 'content-type': 'application/json' },
@@ -138,7 +151,9 @@ window.__fixture = {
   pushInbound(peerId, text) {
     const conversation = conversations.find(item => item.peerId === peerId);
     if (!conversation) return Promise.reject(new Error('missing fixture conversation'));
+    conversation.unreadCount = (conversation.unreadCount || 0) + 1;
     conversation.messages.push({ from: 'them', text, id: 'local-in-' + Date.now() });
+    renderConversations();
     renderChat();
     return fetch('/__fixture/inbound', {
       method: 'POST', headers: { 'content-type': 'application/json' },

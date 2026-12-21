@@ -39,7 +39,11 @@ class FakeBrowser {
   async checkLogin() { return { ...this.loginState } }
   async ensureSitePage() { return this }
   async scanConversations() {
-    return Object.values(this.conversations).map(({ messages, ...target }) => target)
+    return Object.values(this.conversations).map(({ messages, ...target }) => ({
+      ...target,
+      unread: target.unread === true,
+      unreadCount: target.unread === true ? (target.unreadCount || 1) : 0,
+    }))
   }
 
   async openConversation(page, target) {
@@ -49,6 +53,9 @@ class FakeBrowser {
     }
     if (!this.conversations[target.key]) throw Object.assign(new Error('missing'), { code: 'CONVERSATION_NOT_FOUND' })
     this.selected = target.key
+    // Opening a chat in Douyin clears its unread badge.
+    this.conversations[target.key].unread = false
+    this.conversations[target.key].unreadCount = 0
     return { editor: { key: target.key }, page: this }
   }
 
@@ -69,7 +76,10 @@ class FakeBrowser {
 
   addInbound(key, text, kind = 'text') {
     this.messageCounter += 1
-    this.conversations[key].messages.push(inbound('in-' + this.messageCounter, text, kind))
+    const conversation = this.conversations[key]
+    conversation.messages.push(inbound('in-' + this.messageCounter, text, kind))
+    conversation.unread = true
+    conversation.unreadCount = (conversation.unreadCount || 0) + 1
   }
 }
 
@@ -84,7 +94,7 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
     allowlist,
     knowledge,
   })
-  const browser = new FakeBrowser(conversations || {
+  const initialConversations = conversations || {
     'peer:xiaohong': {
       key: 'peer:xiaohong', name: '小红', peerId: 'xiaohong', conversationId: 'conv-xh',
       messages: [outbound('out-a', '您好')],
@@ -93,7 +103,16 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
       key: 'peer:xiaoli', name: '小李', peerId: 'xiaoli', conversationId: 'conv-xl',
       messages: [outbound('out-a', '您好，已处理。')],
     },
-  })
+  }
+  for (const conversation of Object.values(initialConversations)) {
+    if (typeof conversation.unread !== 'boolean') {
+      conversation.unread = trailingInboundMessages(conversation.messages).length > 0
+    }
+    if (typeof conversation.unreadCount !== 'number') {
+      conversation.unreadCount = conversation.unread ? Math.max(1, trailingInboundMessages(conversation.messages).length) : 0
+    }
+  }
+  const browser = new FakeBrowser(initialConversations)
   const llm = {
     calls: [],
     behavior: { type: 'json', payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY } },
@@ -121,7 +140,7 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
   return { store, browser, llm, model, engine, directory }
 }
 
-test('the first enabled scan replies to already-unanswered DMs instead of marking them handled', async t => {
+test('the first enabled scan replies to an existing unread conversation instead of marking it handled', async t => {
   const h = makeHarness(t, {
     conversations: {
       'peer:xiaohong': {
@@ -150,6 +169,45 @@ test('the first enabled scan replies to already-unanswered DMs instead of markin
   assert.equal(again.replied, 0)
   assert.equal(h.browser.sendAttempts.length, 1)
   assert.equal(h.store.readState().logs.length, 1)
+})
+
+test('only unread-marked conversations are opened; a read row with an inbound last message is never inspected', async t => {
+  const h = makeHarness(t, {
+    conversations: {
+      'peer:read': {
+        key: 'peer:read', name: '已读联系人', peerId: 'read', conversationId: 'conv-read',
+        unread: false, unreadCount: 0,
+        messages: [inbound('in-read', '之前看过、但还没回的消息')],
+      },
+      'peer:new': {
+        key: 'peer:new', name: '未读联系人', peerId: 'new', conversationId: 'conv-new',
+        unread: true, unreadCount: 2,
+        messages: [inbound('in-1', '刚发来的第一条'), inbound('in-2', '刚发来的第二条')],
+      },
+    },
+  })
+  const first = await h.engine.runPoll('test')
+  assert.equal(first.ok, true)
+  assert.equal(first.replied, 1)
+  assert.deepEqual(h.browser.openedKeys, ['peer:new'])
+  assert.equal(h.browser.sendAttempts.length, 1)
+  assert.equal(h.browser.sendAttempts[0].key, 'peer:new')
+  const log = h.store.readState().logs.at(-1)
+  assert.match(log.incoming, /刚发来的第一条/)
+  assert.match(log.incoming, /刚发来的第二条/)
+  assert.doesNotMatch(log.incoming, /之前看过/)
+
+  const openedAfterFirst = h.browser.openedKeys.length
+  const second = await h.engine.runPoll('test')
+  assert.equal(second.replied, 0)
+  assert.equal(h.browser.openedKeys.length, openedAfterFirst)
+  assert.equal(h.llm.calls.length, 1)
+  assert.equal(h.browser.openedKeys.includes('peer:read'), false)
+
+  h.browser.addInbound('peer:read', '现在有新消息了：请问什么时候发货？')
+  const third = await h.engine.runPoll('test')
+  assert.equal(third.replied, 1)
+  assert.equal(h.browser.openedKeys.at(-1), 'peer:read')
 })
 
 test('a new DM gets one AI reply grounded in the enterprise document, and repeated text later is new again', async t => {
@@ -251,7 +309,7 @@ test('declines, model errors, malformed output and fabricated evidence all use t
   assert.equal(h.browser.sendAttempts.length, 5)
 })
 
-test('with no fallback configured, an unanswered DM is skipped, logged once, and stays retryable', async t => {
+test('with no fallback configured, an unread DM is opened once, skipped, and not repeatedly inspected', async t => {
   const h = makeHarness(t, {
     fallback: '',
     conversations: {
@@ -274,10 +332,12 @@ test('with no fallback configured, an unanswered DM is skipped, logged once, and
   assert.equal(log.noteCode, 'NO_FALLBACK')
   assert.equal(h.store.readState().seen['peer:xiaohong'], undefined)
 
-  const retry = await h.engine.runPoll('test')
-  assert.equal(retry.replied, 0)
+  const next = await h.engine.runPoll('test')
+  assert.equal(next.replied, 0)
+  assert.equal(h.llm.calls.length, 1)
   assert.equal(h.store.readState().logs.length, 1)
   assert.equal(h.browser.sendAttempts.length, 0)
+  assert.equal(h.browser.openedKeys.length, 1)
 })
 
 test('non-text messages are skipped and never sent a guessed reply', async t => {
@@ -311,7 +371,7 @@ test('allowlist filters who is opened; send failures are claimed once and never 
 
   const h = makeHarness(t, { allowlist: '小红' })
   await h.engine.runPoll('baseline')
-  assert.deepEqual(h.browser.openedKeys, ['peer:xiaohong'])
+  assert.deepEqual(h.browser.openedKeys, [])
 
   const xiaoliBefore = h.browser.conversations['peer:xiaoli'].messages.length
   h.browser.addInbound('peer:xiaohong', '请问什么时候发货？')
@@ -338,6 +398,7 @@ test('allowlist filters who is opened; send failures are claimed once and never 
 
 test('an unreadable conversation leaves the first scan incomplete and is answered on a later check', async t => {
   const h = makeHarness(t, { allowlist: '小红' })
+  h.browser.addInbound('peer:xiaohong', '这是刚发来的新问题：什么时候发货？')
   h.browser.openErrors.add('peer:xiaohong')
   const first = await h.engine.runPoll('test')
   assert.equal(first.ok, true)
@@ -348,7 +409,6 @@ test('an unreadable conversation leaves the first scan incomplete and is answere
   assert.equal(h.llm.calls.length, 0)
   assert.equal(h.browser.sendAttempts.length, 0)
 
-  h.browser.addInbound('peer:xiaohong', '这是刚发来的新问题：什么时候发货？')
   h.browser.openErrors.clear()
   const second = await h.engine.runPoll('test')
   assert.equal(second.baselineReady, true)

@@ -29,6 +29,7 @@ test('real browser selectors read, switch, send and verify a reply on the local 
     const targets = await browser.scanConversations(page)
     assert.deepEqual(targets.map(item => item.name), ['小红', '小李'])
     assert.deepEqual(targets.map(item => item.key), ['peer:peer-xiaohong', 'peer:peer-xiaoli'])
+    assert.deepEqual(targets.map(item => [item.unread, item.unreadCount]), [[true, 2], [false, 0]])
     const xiaohong = targets.find(item => item.name === '小红')
     const xiaoli = targets.find(item => item.name === '小李')
 
@@ -49,6 +50,8 @@ test('real browser selectors read, switch, send and verify a reply on the local 
     assert.equal(afterSend.at(-1).text, reply)
     assert.equal(server.state.conversations[0].messages.at(-1).from, 'me')
     assert.equal(server.state.conversations[0].messages.at(-1).text, reply)
+    const afterSendTargets = await browser.scanConversations(page)
+    assert.deepEqual(afterSendTargets.map(item => [item.unread, item.unreadCount]), [[false, 0], [false, 0]])
 
     // Simulate a real page whose chat header does not expose a "title" class:
     // switching must still be confirmed by the changed message history.
