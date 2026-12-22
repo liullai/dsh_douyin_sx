@@ -44,12 +44,12 @@ window.__ModuleLoader__.load({
       'banner.notConnected': '首次使用请点「连接抖音」。登录二维码和验证码都在独立打开的浏览器窗口里完成，登录状态只保存在本机。',
       'banner.kbRequired': '把企业资料填进知识库，就可以开启自动回复了。',
       'banner.aiRequired': '抖音连接和企业资料已就绪，但还没有可用的默认模型。请先在 DSH 中配置默认模型，再开启自动回复。',
-      'banner.aiLostWhileOn': '当前没有可用的默认模型，新私信会发送兜底回复。请检查 DSH 的模型配置。',
+      'banner.aiLostWhileOn': '当前没有可用的默认模型，新私信暂时不会自动回复。请检查 DSH 的模型配置。',
       'banner.baseline': '自动回复已开启，正在检查未读私信…',
-      'banner.autoOn': '一切就绪。检测到未读私信时，会打开对应聊天并依据企业资料自动回复，AI 按人设措辞；可先用回复预览确认。浏览器窗口可最小化，但请保持打开。',
+      'banner.autoOn': '一切就绪。检测到未读私信时，会打开对应聊天并参考企业资料自动回复，AI 按人设措辞；可先用回复预览确认。浏览器窗口可最小化，但请保持打开。',
       'banner.readyOff': '配置已就绪。打开右上角的「自动回复」开关，就会只检查有未读消息的会话并回复。',
       'kb.title': '知识库 · 企业资料',
-      'kb.subtitle': '像一个文本笔记本：把企业介绍、产品、价格、发货和售后规则等所有资料都贴在这里。AI 回复时会以整份资料为依据，不用拆成问答。',
+      'kb.subtitle': '像一个文本笔记本：把企业介绍、产品、价格、发货和售后规则等所有资料都贴在这里。AI 回复时会参考整份资料，资料没直接写到的问题也可以自然回答，不用拆成问答。',
       'kb.editorLabel': '企业资料内容',
       'kb.placeholder': '把企业资料都贴在这里，例如：\n\n【公司介绍】\n我们是谁、主营什么……\n\n【产品与价格】\n产品名称、规格、价格、优惠……\n\n【发货与售后】\n发货时间、配送范围、退换货规则……\n\n【其他】\n营业时间、联系方式、常见问答……',
       'kb.charUnit': '字',
@@ -59,13 +59,10 @@ window.__ModuleLoader__.load({
       'kb.unsaved': '企业资料有未保存的修改',
       'kb.save': '保存资料',
       'settings.title': '人设与回复设置',
-      'settings.desc': 'AI 只决定怎么说，回复以知识库为依据。',
+      'settings.desc': 'AI 按人设说话，企业资料作为回复参考。',
       'settings.personaLabel': 'AI 人设',
-      'settings.personaDesc': '只用于设定说话语气和风格，不能替代知识库里的标准回答。',
+      'settings.personaDesc': '只用于设定说话语气和风格，不能改变企业资料中的具体事实。',
       'settings.personaPlaceholder': '例如：你是一位亲切、耐心的助理，回答简短自然，偶尔用“～”，不做夸张承诺。',
-      'settings.fallbackLabel': '未命中知识库时回复',
-      'settings.fallbackDesc': '知识库里没有答案时发送这句话，避免答非所问。',
-      'settings.fallbackPlaceholder': '例如：这个问题我暂时不太确定，换个问题问我吧～',
       'settings.collectLabel': '收集用户联系方式',
       'settings.collectDesc': 'AI 判断用户是否留下联系方式，并记录到下方「留联系方式」区域。关闭并保存后不再新增，已有记录保留。',
       'settings.save': '保存设置',
@@ -78,15 +75,14 @@ window.__ModuleLoader__.load({
       'settings.intervalLabel': '检查未读私信的间隔',
       'settings.intervalUnit': '秒',
       'settings.intervalDesc': '默认 15 秒。太频繁可能被平台限制，建议不低于 10 秒。',
-      'settings.safetyNote': '回复以整份企业资料为事实依据，由 AI 按人设措辞；AI 仍可能改写或出错，请先用回复预览确认。AI 不可用、输出异常或资料里没有答案时，会发送“未命中知识库时回复”（若已设置），不会用常识补答。每次只检查消息列表里最近的 12 个会话。',
-      'settings.aiReady': 'AI 润色已就绪',
+      'settings.safetyNote': '回复由 AI 参考整份企业资料并结合人设生成。企业资料是重要参考，但不是必须命中的门槛：资料没有直接写到的问题也可以自然回答。涉及具体价格、政策或承诺时 AI 仍可能出错，请先用回复预览确认；AI 不可用或输出异常时会跳过这条私信，不会发送兜底话术。每次只检查消息列表里最近的 12 个会话。',
+      'settings.aiReady': 'AI 回复已就绪',
       'settings.aiUnavailable': 'AI 暂不可用：请先在 DSH 中配置默认模型，再开启自动回复',
       'recent.title': '最近回复',
       'recent.desc': '只在本机显示最近 8 条记录。',
       'recent.empty': '还没有回复记录。回复未读私信后会显示在这里。',
       'recent.incomingLabel': '对方',
       'recent.replyLabel': '回复',
-      'recent.basedOn': '回复依据：',
       'recent.status.sent': '已发送',
       'recent.status.failed': '发送未确认',
       'recent.status.skipped': '已跳过',
@@ -96,8 +92,7 @@ window.__ModuleLoader__.load({
       'leads.nickname': '昵称',
       'leads.contact': '联系方式',
       'leads.time': '时间',
-      'mode.ai': 'AI 润色',
-      'mode.fallback': '未命中兜底',
+      'mode.ai': 'AI 回复',
       'wechat.title': '微信通知',
       'wechat.desc': '通过微信 ClawBot 把新留资推送到绑定的个人微信；授权凭据只保存在本机。',
       'wechat.autoNotify': '新留资自动通知',
@@ -135,17 +130,18 @@ window.__ModuleLoader__.load({
       'preview.placeholder': '例如：你们周末上班吗？',
       'preview.button': '生成预览',
       'preview.loading': '生成中…',
-      'preview.none': '没有命中知识库，将发送兜底回复',
-      'preview.noReply': '没有命中知识库，也没有设置兜底回复，因此不会发送。',
-      'preview.evidenceLabel': '依据（原文摘录）',
+      'preview.noReply': 'AI 暂时没有生成有效回复，因此不会发送。请检查默认模型后重试预览。',
       'preview.contactLabel': '识别到联系方式',
       'preview.unsaved': '请先保存企业资料和人设设置，再生成预览。',
-      'note.KB_EMPTY': '知识库为空。',
-      'note.AI_DECLINED': 'AI 判断企业资料没有直接答案，已使用兜底回复。',
-      'note.AI_INVALID_FALLBACK': 'AI 输出不符合约定，或依据不是企业资料原文，已使用兜底回复。',
-      'note.AI_FAILED_FALLBACK': 'AI 调用失败，已使用兜底回复。',
-      'note.AI_UNAVAILABLE_FALLBACK': '没有可用的默认模型，已使用兜底回复。',
-      'note.NO_FALLBACK': '没有命中知识库，且没有设置兜底回复，因此未发送。',
+      'note.KB_EMPTY': '企业资料为空，未生成回复。',
+      'note.AI_UNAVAILABLE': '没有可用的默认模型，未发送回复。',
+      'note.AI_FAILED': 'AI 调用失败，未发送回复。',
+      'note.AI_INVALID': 'AI 输出不符合约定，未发送回复。',
+      'note.AI_DECLINED': '旧版记录：当时 AI 判断资料没有直接答案，已使用当时的兜底回复。',
+      'note.AI_INVALID_FALLBACK': '旧版记录：当时的回复未通过资料原文校验，已使用当时的兜底回复。',
+      'note.AI_FAILED_FALLBACK': '旧版记录：当时 AI 调用失败，已使用当时的兜底回复。',
+      'note.AI_UNAVAILABLE_FALLBACK': '旧版记录：当时没有可用的默认模型，已使用当时的兜底回复。',
+      'note.NO_FALLBACK': '旧版记录：当时未命中知识库且未设置兜底，因此未发送。',
       'note.NON_TEXT': '目前只自动回复文字私信。',
       'note.REPLY_GENERATION_FAILED': '生成回复失败，已跳过。',
       'note.SEND_UNCONFIRMED': '没有读到发送回执，已停止自动重试。',
@@ -237,12 +233,12 @@ window.__ModuleLoader__.load({
       'banner.notConnected': 'Click Connect Douyin first. Scan the code in the separate browser window; the login stays on this machine.',
       'banner.kbRequired': 'Fill in your company knowledge to make auto-reply available.',
       'banner.aiRequired': 'Douyin and company knowledge are ready, but no default model is available. Configure a default model in DSH before enabling auto-reply.',
-      'banner.aiLostWhileOn': 'No default model is currently available, so new DMs will receive the fallback reply. Check the model configuration in DSH.',
+      'banner.aiLostWhileOn': 'No default model is currently available, so new DMs will not be answered automatically. Check the model configuration in DSH.',
       'banner.baseline': 'Auto-reply is on. Checking for unread DMs…',
-      'banner.autoOn': 'Everything is ready. When an unread DM is detected, its chat opens and is answered from your company knowledge, with the AI applying your persona; use Reply preview to check the wording first. You can minimize the browser window, but keep it open.',
+      'banner.autoOn': 'Everything is ready. When an unread DM is detected, its chat opens and is answered using your company knowledge as reference, with the AI applying your persona; use Reply preview to check the wording first. You can minimize the browser window, but keep it open.',
       'banner.readyOff': 'Setup is ready. Turn on Auto-reply at the top right to check only conversations with unread messages and reply to them.',
       'kb.title': 'Knowledge base · Company info',
-      'kb.subtitle': 'Think of a text notebook: paste your company introduction, products, prices, shipping and after-sales rules here. The AI uses the whole document as its factual basis for replies, with no Q&A splitting required.',
+      'kb.subtitle': 'Think of a text notebook: paste your company introduction, products, prices, shipping and after-sales rules here. The AI uses the whole document as reference and can still answer questions it does not directly cover, with no Q&A splitting required.',
       'kb.editorLabel': 'Company knowledge',
       'kb.placeholder': 'Paste all company information here, for example:\n\n[About us]\nWho you are and what you offer…\n\n[Products and prices]\nNames, specifications, prices and offers…\n\n[Shipping and after-sales]\nDispatch times, delivery areas and return rules…\n\n[Other]\nBusiness hours, contact details and common questions…',
       'kb.charUnit': 'characters',
@@ -252,13 +248,10 @@ window.__ModuleLoader__.load({
       'kb.unsaved': 'Unsaved company knowledge',
       'kb.save': 'Save knowledge',
       'settings.title': 'Persona and reply settings',
-      'settings.desc': 'The AI decides how to say it; replies are based on your knowledge base.',
+      'settings.desc': 'The AI applies your persona; company knowledge is included as helpful reference.',
       'settings.personaLabel': 'AI persona',
-      'settings.personaDesc': 'Sets tone and style only; it does not replace the approved answer in your knowledge base.',
+      'settings.personaDesc': 'Sets tone and style only; it does not change the specific facts in your company knowledge.',
       'settings.personaPlaceholder': 'For example: You are a warm, patient assistant. Keep replies short and natural; do not make bold promises.',
-      'settings.fallbackLabel': 'Reply when the knowledge base has no answer',
-      'settings.fallbackDesc': 'Send this when no knowledge entry fits, instead of guessing.',
-      'settings.fallbackPlaceholder': 'For example: I’m not sure about that yet. Try asking something else.',
       'settings.collectLabel': 'Collect customer contact details',
       'settings.collectDesc': 'The AI checks whether a customer left contact details and lists them under “Contact details” below. When off and saved, no new entries are added; existing ones are kept.',
       'settings.save': 'Save settings',
@@ -271,15 +264,14 @@ window.__ModuleLoader__.load({
       'settings.intervalLabel': 'Check for unread DMs every',
       'settings.intervalUnit': 'seconds',
       'settings.intervalDesc': 'Default is 15 seconds. Very frequent checks may trigger platform limits; 10 seconds or more is recommended.',
-      'settings.safetyNote': 'Replies use the whole company knowledge document as their factual basis, worded by the AI in your persona. The AI may still reword or make mistakes, so check Reply preview first. If the AI is unavailable, returns an invalid answer, or the knowledge has no answer, the “Reply when the knowledge base has no answer” text is sent when configured; the AI does not fill gaps from general knowledge. Each check looks at up to the 12 most recent conversations in the message list.',
-      'settings.aiReady': 'AI wording is ready',
+      'settings.safetyNote': 'Replies are written by the AI using the whole company document as reference, in your persona. The document is helpful context, not a gate: questions the document does not directly cover can still be answered naturally. The AI may still get prices, policies or promises wrong, so check Reply preview first. If the AI is unavailable or returns an invalid answer, the DM is skipped instead of sending a canned fallback. Each check looks at up to the 12 most recent conversations in the message list.',
+      'settings.aiReady': 'AI is ready',
       'settings.aiUnavailable': 'AI unavailable: configure a default model in DSH before enabling auto-reply',
       'recent.title': 'Recent replies',
       'recent.desc': 'Shows the latest 8 entries stored on this device.',
       'recent.empty': 'No replies yet. Replies to unread DMs will appear here.',
       'recent.incomingLabel': 'Customer',
       'recent.replyLabel': 'Reply',
-      'recent.basedOn': 'Evidence:',
       'recent.status.sent': 'Sent',
       'recent.status.failed': 'Send unconfirmed',
       'recent.status.skipped': 'Skipped',
@@ -289,8 +281,7 @@ window.__ModuleLoader__.load({
       'leads.nickname': 'Nickname',
       'leads.contact': 'Contact details',
       'leads.time': 'Time',
-      'mode.ai': 'AI wording',
-      'mode.fallback': 'Fallback',
+      'mode.ai': 'AI reply',
       'wechat.title': 'WeChat notifications',
       'wechat.desc': 'Send new contact details to a bound personal WeChat through the official ClawBot channel. Authorization stays on this device.',
       'wechat.autoNotify': 'Notify on new contact details',
@@ -328,17 +319,18 @@ window.__ModuleLoader__.load({
       'preview.placeholder': 'For example: Are you open this weekend?',
       'preview.button': 'Generate preview',
       'preview.loading': 'Generating…',
-      'preview.none': 'No knowledge matched; the fallback reply will be sent',
-      'preview.noReply': 'No knowledge matched and no fallback is set, so nothing would be sent.',
-      'preview.evidenceLabel': 'Evidence (verbatim excerpt)',
+      'preview.noReply': 'The AI did not produce a valid reply, so nothing would be sent. Check the default model and try the preview again.',
       'preview.contactLabel': 'Recognized contact details',
       'preview.unsaved': 'Save company knowledge and settings before generating a preview.',
-      'note.KB_EMPTY': 'The knowledge base is empty.',
-      'note.AI_DECLINED': 'The AI found no direct answer in the company knowledge; the fallback was used.',
-      'note.AI_INVALID_FALLBACK': 'The AI response broke the required format or its evidence was not verbatim company knowledge; the fallback was used.',
-      'note.AI_FAILED_FALLBACK': 'The AI request failed; the fallback was used.',
-      'note.AI_UNAVAILABLE_FALLBACK': 'No default model is available; the fallback was used.',
-      'note.NO_FALLBACK': 'No knowledge matched and no fallback is set, so nothing was sent.',
+      'note.KB_EMPTY': 'The company knowledge document is empty, so no reply was generated.',
+      'note.AI_UNAVAILABLE': 'No default model is available, so no reply was sent.',
+      'note.AI_FAILED': 'The AI request failed, so no reply was sent.',
+      'note.AI_INVALID': 'The AI response did not follow the required format, so no reply was sent.',
+      'note.AI_DECLINED': 'Legacy record: the old rules found no direct answer in the document and used the fallback configured at the time.',
+      'note.AI_INVALID_FALLBACK': 'Legacy record: the old evidence check rejected that reply and used the fallback configured at the time.',
+      'note.AI_FAILED_FALLBACK': 'Legacy record: the AI request failed and the fallback configured at the time was used.',
+      'note.AI_UNAVAILABLE_FALLBACK': 'Legacy record: no default model was available and the fallback configured at the time was used.',
+      'note.NO_FALLBACK': 'Legacy record: the old rules found no matching knowledge and no fallback was set, so nothing was sent.',
       'note.NON_TEXT': 'Only text DMs are answered automatically.',
       'note.REPLY_GENERATION_FAILED': 'Reply generation failed; skipped.',
       'note.SEND_UNCONFIRMED': 'No sent receipt was found; automatic retry was stopped.',
@@ -405,11 +397,12 @@ window.__ModuleLoader__.load({
       'WECHAT_CONNECT_FAILED', 'WECHAT_NOT_CONNECTED', 'WECHAT_NEED_ACTIVATION',
       'WECHAT_INVALID_CODE', 'WECHAT_NOT_WAITING_CODE',
     ])
-    const MODE_KEYS = new Set(['ai', 'fallback'])
+    const MODE_KEYS = new Set(['ai'])
     const NOTE_CODES = new Set([
-      'KB_EMPTY', 'AI_DECLINED', 'AI_INVALID_FALLBACK', 'AI_FAILED_FALLBACK',
-      'AI_UNAVAILABLE_FALLBACK', 'NO_FALLBACK', 'NON_TEXT', 'REPLY_GENERATION_FAILED',
-      'SEND_UNCONFIRMED', 'SEND_FAILED',
+      'KB_EMPTY', 'AI_UNAVAILABLE', 'AI_FAILED', 'AI_INVALID',
+      'NON_TEXT', 'REPLY_GENERATION_FAILED', 'SEND_UNCONFIRMED', 'SEND_FAILED',
+      'AI_DECLINED', 'AI_INVALID_FALLBACK', 'AI_FAILED_FALLBACK',
+      'AI_UNAVAILABLE_FALLBACK', 'NO_FALLBACK',
     ])
 
     const CSS = `
@@ -632,7 +625,6 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
     function draftFromConfig(config) {
       return {
         persona: String(config?.persona || ''),
-        fallback: String(config?.fallback || ''),
         allowlist: String(config?.allowlist || ''),
         collectContacts: config?.collectContacts !== false,
         intervalSec: String(config?.intervalSec ?? 15),
@@ -738,7 +730,7 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
       const translate = typeof t === 'function' ? t : key => key
       const [status, setStatus] = React.useState(null)
       const [config, setConfig] = React.useState(null)
-      const [settings, setSettings] = React.useState({ persona: '', fallback: '', allowlist: '', collectContacts: true, intervalSec: '15' })
+      const [settings, setSettings] = React.useState({ persona: '', allowlist: '', collectContacts: true, intervalSec: '15' })
       const [dirty, setDirty] = React.useState(false)
       const [busy, setBusy] = React.useState('')
       const [notice, setNotice] = React.useState(null)
@@ -932,7 +924,6 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
             method: 'POST',
             body: {
               persona: settings.persona,
-              fallback: settings.fallback,
               allowlist: settings.allowlist,
               collectContacts: settings.collectContacts === true,
               intervalSec: interval,
@@ -1201,15 +1192,6 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
               disabled: busy !== '',
               onChange: event => updateDraft('persona', event.target.value),
             })),
-          h('label', { className: 'ddm-field' },
-            h('span', { className: 'ddm-label' }, translate('settings.fallbackLabel')),
-            h('span', { className: 'ddm-hint' }, translate('settings.fallbackDesc')),
-            h('textarea', {
-              className: 'ddm-textarea', rows: 2, value: settings.fallback, maxLength: 300,
-              placeholder: translate('settings.fallbackPlaceholder'), 'aria-label': translate('settings.fallbackLabel'),
-              disabled: busy !== '',
-              onChange: event => updateDraft('fallback', event.target.value),
-            })),
           h('div', { className: 'ddm-setting-switch' },
             h('div', { className: 'ddm-setting-switch-text' },
               h('span', { className: 'ddm-label' }, translate('settings.collectLabel')),
@@ -1270,7 +1252,6 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
             const statusKey = ['sent', 'failed', 'skipped'].includes(log.status) ? log.status : 'skipped'
             const modeKey = MODE_KEYS.has(log.mode) ? log.mode : ''
             const metaParts = []
-            if (log.evidence) metaParts.push(translate('recent.basedOn') + ' ' + log.evidence)
             if (modeKey) metaParts.push(translate('mode.' + modeKey))
             if (log.noteCode && NOTE_CODES.has(log.noteCode)) metaParts.push(translate('note.' + log.noteCode))
             else if (log.note) metaParts.push(log.note)
@@ -1417,7 +1398,6 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
         : ''
       const previewMetaParts = []
       if (previewMode) previewMetaParts.push(previewMode)
-      if (preview && preview.mode === 'fallback' && preview.reply) previewMetaParts.push(translate('preview.none'))
       if (previewNote) previewMetaParts.push(previewNote)
 
       const previewResult = preview ? h('div', { className: 'ddm-preview-result', role: 'status', ref: previewResultRef },
@@ -1426,9 +1406,6 @@ html[data-platform='darwin'] .ddm-content { padding-top:calc(28px + var(--dsh-fr
         preview.reply
           ? h('div', { className: 'ddm-preview-reply' }, preview.reply)
           : h('div', { className: 'ddm-preview-empty' }, translate('preview.noReply')),
-        preview.evidence ? h('div', { className: 'ddm-preview-sources' },
-          h('span', { className: 'ddm-label' }, translate('preview.evidenceLabel')),
-          h('div', { className: 'ddm-preview-source-a' }, preview.evidence)) : null,
         preview.contact ? h('div', { className: 'ddm-preview-contact' },
           h('span', { className: 'ddm-label' }, translate('preview.contactLabel')),
           h('div', null, preview.contact)) : null) : null

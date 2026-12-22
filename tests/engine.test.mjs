@@ -12,9 +12,7 @@ const KNOWLEDGE = [
   '【退货】支持七天无理由退货，请保持商品完好。',
   '【营业时间】周一至周六 9:00-18:00。',
 ].join('\n')
-const SHIPPING_EVIDENCE = '每天下午四点前下单，当天发货。'
 const AI_REPLY = '亲，四点前下单当天发货哦～'
-const FALLBACK = '这个问题我暂时不确定，换个问题问我吧～'
 
 function outbound(id, text) {
   return { messageId: id, direction: 'outbound', kind: 'text', text, awemeId: '' }
@@ -83,14 +81,13 @@ class FakeBrowser {
   }
 }
 
-function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOWLEDGE, fallback = FALLBACK, collectContacts = true, onLead = null } = {}) {
+function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOWLEDGE, collectContacts = true, onLead = null } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'dsh-ddm-engine-'))
   t.after(() => rmSync(directory, { recursive: true, force: true }))
   const store = new Store(directory)
   store.updateSettings({
     enabled: true,
     persona: '亲切、简短，偶尔用～。',
-    fallback,
     allowlist,
     collectContacts,
     knowledge,
@@ -116,7 +113,7 @@ function makeHarness(t, { allowlist = '', conversations = null, knowledge = KNOW
   const browser = new FakeBrowser(initialConversations)
   const llm = {
     calls: [],
-    behavior: { type: 'json', payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY } },
+    behavior: { type: 'json', payload: { reply: AI_REPLY } },
     async *stream(options) {
       this.calls.push(options)
       if (this.behavior.type === 'throw') throw new Error('mock model offline')
@@ -211,7 +208,7 @@ test('only unread-marked conversations are opened; a read row with an inbound la
   assert.equal(h.browser.openedKeys.at(-1), 'peer:read')
 })
 
-test('a new DM gets one AI reply grounded in the enterprise document, and repeated text later is new again', async t => {
+test('a new DM gets one AI reply, and repeated text later is new again', async t => {
   const h = makeHarness(t)
   await h.engine.runPoll('baseline')
   h.browser.addInbound('peer:xiaohong', '请问什么时候发货呀？')
@@ -223,8 +220,8 @@ test('a new DM gets one AI reply grounded in the enterprise document, and repeat
   assert.equal(h.browser.sendAttempts.length, 1)
   assert.equal(h.browser.sendAttempts[0].text, AI_REPLY)
   assert.equal(h.browser.sendAttempts[0].nickname, '小红')
-  assert.match(h.llm.calls[0].system, /唯一事实依据/)
-  assert.match(h.llm.calls[0].system, /逐字摘录/)
+  assert.match(h.llm.calls[0].system, /企业提供的参考资料/)
+  assert.match(h.llm.calls[0].system, /不是回答资格门槛/)
   assert.match(h.llm.calls[0].messages[0].content[0].text, /亲切、简短/)
   assert.match(h.llm.calls[0].messages[0].content[0].text, /【发货】每天下午四点前下单，当天发货。/)
   assert.match(h.llm.calls[0].messages[0].content[0].text, /请问什么时候发货呀/)
@@ -233,7 +230,6 @@ test('a new DM gets one AI reply grounded in the enterprise document, and repeat
   assert.equal(log.status, 'sent')
   assert.equal(log.mode, 'ai')
   assert.equal(log.contact, '小红')
-  assert.equal(log.evidence, SHIPPING_EVIDENCE)
   assert.equal(log.noteCode, '')
   assert.equal(h.browser.conversations['peer:xiaohong'].messages.at(-1).direction, 'outbound')
 
@@ -255,7 +251,7 @@ test('a contact left in an unread DM is stored separately with nickname and deta
   await h.engine.runPoll('baseline')
   h.llm.behavior = {
     type: 'json',
-    payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY, contact: '138 0013 8000' },
+    payload: { reply: AI_REPLY, contact: '138 0013 8000' },
   }
   h.browser.addInbound('peer:xiaohong', '我的手机号是 138 0013 8000，请问什么时候发货？')
   const result = await h.engine.runPoll('test')
@@ -272,19 +268,22 @@ test('a contact left in an unread DM is stored separately with nickname and deta
   assert.equal(state.leads.length, 1)
 })
 
-test('a contact is still stored when the AI declines the factual question and the fallback is sent', async t => {
+test('a question outside the enterprise document is answered naturally and its contact is still stored', async t => {
   const h = makeHarness(t)
   await h.engine.runPoll('baseline')
+  const generalReply = '周末也有人值班，您可以过来看看，具体时间我帮您确认～'
   h.llm.behavior = {
     type: 'json',
-    payload: { supported: false, evidence: '', reply: '', contact: '微信 xh_123' },
+    payload: { reply: generalReply, contact: '微信 xh_123' },
   }
   h.browser.addInbound('peer:xiaohong', '加我微信 xh_123，你们周末上班吗？')
   const result = await h.engine.runPoll('test')
   assert.equal(result.replied, 1)
-  assert.equal(h.browser.sendAttempts.at(-1).text, FALLBACK)
+  assert.equal(h.browser.sendAttempts.at(-1).text, generalReply)
   const state = h.store.readState()
-  assert.equal(state.logs.at(-1).noteCode, 'AI_DECLINED')
+  assert.equal(state.logs.at(-1).status, 'sent')
+  assert.equal(state.logs.at(-1).mode, 'ai')
+  assert.equal(state.logs.at(-1).noteCode, '')
   assert.equal(state.leads.length, 1)
   assert.equal(state.leads[0].nickname, '小红')
   assert.equal(state.leads[0].contact, '微信 xh_123')
@@ -296,7 +295,7 @@ test('onLead fires only when a new unique lead is stored', async t => {
   await h.engine.runPoll('baseline')
   h.llm.behavior = {
     type: 'json',
-    payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY, contact: '微信 xh_123' },
+    payload: { reply: AI_REPLY, contact: '微信 xh_123' },
   }
   h.browser.addInbound('peer:xiaohong', '微信 xh_123，请问什么时候发货？')
   await h.engine.runPoll('test')
@@ -315,17 +314,17 @@ test('collectContacts=false disables AI contact extraction and stores no lead', 
   await h.engine.runPoll('baseline')
   h.llm.behavior = {
     type: 'json',
-    payload: { supported: true, evidence: SHIPPING_EVIDENCE, reply: AI_REPLY, contact: '13800138000' },
+    payload: { reply: AI_REPLY, contact: '13800138000' },
   }
   h.browser.addInbound('peer:xiaohong', '电话 13800138000，请问什么时候发货？')
   const result = await h.engine.runPoll('test')
   assert.equal(result.replied, 1)
   assert.equal(h.store.readState().leads.length, 0)
   assert.match(h.llm.calls[0].system, /联系方式收集已关闭/)
-  assert.match(h.llm.calls[0].system, /contact 都必须始终为空字符串/)
+  assert.match(h.llm.calls[0].system, /contact 必须始终为空字符串/)
 })
 
-test('declines, model errors, malformed output and fabricated evidence all use the configured fallback', async t => {
+test('model failures and invalid output skip sending and log a reason without a canned fallback', async t => {
   const h = makeHarness(t, {
     conversations: {
       'peer:xiaohong': {
@@ -336,58 +335,47 @@ test('declines, model errors, malformed output and fabricated evidence all use t
   })
   await h.engine.runPoll('baseline')
 
-  h.llm.behavior = { type: 'json', payload: { supported: false, evidence: '', reply: '' } }
+  h.llm.behavior = { type: 'json', payload: { reply: '' } }
   h.browser.addInbound('peer:xiaohong', '可以便宜一点吗？')
   await h.engine.runPoll('test')
-  assert.equal(h.browser.sendAttempts.at(-1).text, FALLBACK)
+  assert.equal(h.browser.sendAttempts.length, 0)
   let log = h.store.readState().logs.at(-1)
-  assert.equal(log.mode, 'fallback')
-  assert.equal(log.evidence, '')
-  assert.equal(log.noteCode, 'AI_DECLINED')
+  assert.equal(log.status, 'skipped')
+  assert.equal(log.mode, 'none')
+  assert.equal(log.noteCode, 'AI_INVALID')
 
   h.llm.behavior = { type: 'throw' }
   h.browser.addInbound('peer:xiaohong', '请问怎么退货？')
   await h.engine.runPoll('test')
-  assert.equal(h.browser.sendAttempts.at(-1).text, FALLBACK)
+  assert.equal(h.browser.sendAttempts.length, 0)
   log = h.store.readState().logs.at(-1)
-  assert.equal(log.mode, 'fallback')
-  assert.equal(log.noteCode, 'AI_FAILED_FALLBACK')
+  assert.equal(log.status, 'skipped')
+  assert.equal(log.mode, 'none')
+  assert.equal(log.noteCode, 'AI_FAILED')
 
   h.llm.behavior = { type: 'raw', text: '我觉得可以直接回答，不按 JSON。' }
   h.browser.addInbound('peer:xiaohong', '你们什么时候发货？')
   await h.engine.runPoll('test')
-  assert.equal(h.browser.sendAttempts.at(-1).text, FALLBACK)
+  assert.equal(h.browser.sendAttempts.length, 0)
   log = h.store.readState().logs.at(-1)
-  assert.equal(log.mode, 'fallback')
-  assert.equal(log.noteCode, 'AI_INVALID_FALLBACK')
-
-  h.llm.behavior = {
-    type: 'json',
-    payload: { supported: true, evidence: '每天上午发货，一小时内送达。', reply: '每天上午发货哦～' },
-  }
-  h.browser.addInbound('peer:xiaohong', '今天发货吗？')
-  await h.engine.runPoll('test')
-  assert.equal(h.browser.sendAttempts.at(-1).text, FALLBACK)
-  log = h.store.readState().logs.at(-1)
-  assert.equal(log.mode, 'fallback')
-  assert.equal(log.evidence, '')
-  assert.equal(log.noteCode, 'AI_INVALID_FALLBACK')
+  assert.equal(log.status, 'skipped')
+  assert.equal(log.mode, 'none')
+  assert.equal(log.noteCode, 'AI_INVALID')
 
   const callsBeforeUnavailable = h.llm.calls.length
   h.model.available = false
   h.browser.addInbound('peer:xiaohong', '支持退货吗？')
   await h.engine.runPoll('test')
-  assert.equal(h.browser.sendAttempts.at(-1).text, FALLBACK)
+  assert.equal(h.browser.sendAttempts.length, 0)
   assert.equal(h.llm.calls.length, callsBeforeUnavailable)
   log = h.store.readState().logs.at(-1)
-  assert.equal(log.mode, 'fallback')
-  assert.equal(log.noteCode, 'AI_UNAVAILABLE_FALLBACK')
-  assert.equal(h.browser.sendAttempts.length, 5)
+  assert.equal(log.status, 'skipped')
+  assert.equal(log.mode, 'none')
+  assert.equal(log.noteCode, 'AI_UNAVAILABLE')
 })
 
-test('with no fallback configured, an unread DM is opened once, skipped, and not repeatedly inspected', async t => {
+test('an invalid AI reply opens the unread conversation once, is skipped and is not repeatedly inspected', async t => {
   const h = makeHarness(t, {
-    fallback: '',
     conversations: {
       'peer:xiaohong': {
         key: 'peer:xiaohong', name: '小红', peerId: 'xiaohong', conversationId: 'conv-xh',
@@ -396,7 +384,7 @@ test('with no fallback configured, an unread DM is opened once, skipped, and not
     },
   })
   await h.engine.runPoll('baseline')
-  h.llm.behavior = { type: 'json', payload: { supported: false, evidence: '', reply: '' } }
+  h.llm.behavior = { type: 'json', payload: { reply: '' } }
   h.browser.addInbound('peer:xiaohong', '你们周末上班吗？')
   const result = await h.engine.runPoll('test')
   assert.equal(result.replied, 0)
@@ -405,7 +393,7 @@ test('with no fallback configured, an unread DM is opened once, skipped, and not
   assert.equal(log.status, 'skipped')
   assert.equal(log.reply, '')
   assert.equal(log.mode, 'none')
-  assert.equal(log.noteCode, 'NO_FALLBACK')
+  assert.equal(log.noteCode, 'AI_INVALID')
   assert.equal(h.store.readState().seen['peer:xiaohong'], undefined)
 
   const next = await h.engine.runPoll('test')
@@ -464,7 +452,6 @@ test('allowlist filters who is opened; send failures are claimed once and never 
   let log = h.store.readState().logs.at(-1)
   assert.equal(log.status, 'failed')
   assert.equal(log.reply, AI_REPLY)
-  assert.equal(log.evidence, SHIPPING_EVIDENCE)
   assert.equal(log.noteCode, 'SEND_UNCONFIRMED')
   const attemptsAfterFailure = h.browser.sendAttempts.length
   h.browser.failSend = false

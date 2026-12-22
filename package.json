@@ -1,6 +1,6 @@
 {
   "name": "@local/douyin-dm-auto-reply",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "抖音私信自动回复：只处理未读私信，整份企业资料作知识库；识别收集用户留下的联系方式，并可通过 ClawBot 推送到个人微信。",
   "license": "MIT",

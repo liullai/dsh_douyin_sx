@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   AppError,
-  DEFAULT_FALLBACK,
   LIMITS,
   Store,
   normalizeSettingsPatch,
@@ -23,7 +22,7 @@ test('first run has simple safe defaults and an empty enterprise knowledge docum
   const config = store.readConfig()
   assert.equal(config.enabled, false)
   assert.equal(config.intervalSec, 15)
-  assert.equal(config.fallback, DEFAULT_FALLBACK)
+  assert.equal('fallback' in config, false)
   assert.equal(config.knowledge, '')
   assert.equal(config.collectContacts, true)
   assert.equal(config.wechatNotify, true)
@@ -83,14 +82,12 @@ test('settings validation rejects bad values instead of silently clamping', t =>
   )
   const next = store.updateSettings({
     persona: ' 简短、真诚。 ',
-    fallback: ' 我稍后回复你。 ',
     allowlist: '小红，小李\n小红',
     collectContacts: false,
     wechatNotify: false,
     intervalSec: '30',
   })
   assert.equal(next.persona, '简短、真诚。')
-  assert.equal(next.fallback, '我稍后回复你。')
   assert.equal(next.intervalSec, 30)
   assert.equal(next.collectContacts, false)
   assert.equal(next.wechatNotify, false)
@@ -103,7 +100,7 @@ test('allowlist parsing keeps Chinese and English separators', () => {
   assert.deepEqual(parseAllowlist('   '), [])
 })
 
-test('seen fingerprints and recent logs are bounded, persisted, and retain evidence codes', t => {
+test('seen fingerprints and recent logs are bounded, persisted, and retain note codes', t => {
   const { store, directory } = temporaryStore(t)
   const fingerprint = index => 'fingerprint-' + String(index).padStart(4, '0') + '-' + 'x'.repeat(16)
   for (let index = 0; index < LIMITS.seenPerContact + 5; index += 1) store.markSeen('peer:1', fingerprint(index))
@@ -115,24 +112,22 @@ test('seen fingerprints and recent logs are bounded, persisted, and retain evide
     store.appendLog({
       at: 1000 + index, contact: '小红', incoming: '问题 ' + index,
       reply: '回答 ' + index, status: 'sent', mode: 'ai',
-      evidence: '每天下午四点前下单，当天发货。', note: '内部备注', noteCode: '',
+      note: '内部备注', noteCode: '',
     })
   }
   const state = store.readState()
   assert.equal(state.logs.length, LIMITS.logs)
   assert.equal(state.logs[0].incoming, '问题 3')
-  assert.equal(state.logs[0].evidence, '每天下午四点前下单，当天发货。')
   assert.equal(state.lastReplyAt, 1000 + LIMITS.logs + 2)
 
   store.appendLog({
     contact: '小李', incoming: '你们周末上班吗？', reply: '', status: 'skipped',
-    mode: 'none', noteCode: 'NO_FALLBACK', note: '没有命中，且未设置兜底',
+    mode: 'none', noteCode: 'AI_UNAVAILABLE', note: '没有可用的默认模型',
   })
 
   const reloaded = new Store(directory)
   assert.equal(reloaded.readState().logs.length, LIMITS.logs)
-  assert.equal(reloaded.readState().logs.at(-1).noteCode, 'NO_FALLBACK')
-  assert.equal(reloaded.readState().logs.at(-1).evidence, '')
+  assert.equal(reloaded.readState().logs.at(-1).noteCode, 'AI_UNAVAILABLE')
   assert.equal(reloaded.hasSeen('peer:1', fingerprint(LIMITS.seenPerContact + 4)), true)
 })
 

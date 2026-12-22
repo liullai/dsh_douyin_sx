@@ -7,7 +7,6 @@ import { AppError } from '../lib/store.mjs'
 import { PluginRuntime } from '../lib/runtime.mjs'
 
 const KNOWLEDGE = '【公司】我们做家居收纳。\n【发货】每天下午四点前下单，当天发货。'
-const EVIDENCE = '每天下午四点前下单，当天发货。'
 
 class FakeBrowser {
   constructor() {
@@ -36,7 +35,7 @@ function makeRuntime(t, { connectError = null, withModel = true } = {}) {
   browser.connectError = connectError
   const llm = {
     async *stream() {
-      yield { type: 'text-delta', text: '{"supported":false,"evidence":"","reply":""}' }
+      yield { type: 'text-delta', text: '{"reply":"好的～"}' }
       yield { type: 'finish', reason: { kind: 'stop' } }
     },
   }
@@ -137,32 +136,31 @@ test('connect failures are reported as a safe status error instead of throwing a
   assert.equal(status.error.detail, 'spawn test')
 })
 
-test('reply preview runs the same grounded engine without sending and reports the evidence excerpt', async t => {
+test('reply preview returns the AI reply and contact without evidence, sending or storing leads', async t => {
   const { runtime, browser, llm } = makeRuntime(t)
   await assert.rejects(() => runtime.previewReply('你好'), error => error instanceof AppError && error.code === 'KB_REQUIRED')
   runtime.updateConfig({ knowledge: KNOWLEDGE })
   llm.stream = async function* () {
-    yield { type: 'text-delta', text: JSON.stringify({ supported: true, evidence: EVIDENCE, reply: '亲，四点前下单当天发货哦～', contact: '微信 xh_123' }) }
+    yield { type: 'text-delta', text: JSON.stringify({ reply: '亲，四点前下单当天发货哦～', contact: '微信 xh_123' }) }
     yield { type: 'finish', reason: { kind: 'stop' } }
   }
   const preview = await runtime.previewReply('请问什么时候发货？')
   assert.equal(preview.reply, '亲，四点前下单当天发货哦～')
   assert.equal(preview.mode, 'ai')
-  assert.equal(preview.evidence, EVIDENCE)
+  assert.equal('evidence' in preview, false)
   assert.equal(preview.contact, '微信 xh_123')
   assert.equal(preview.noteCode, '')
   assert.equal(runtime.status().leads.length, 0)
   assert.equal(browser.open, false)
 
   llm.stream = async function* () {
-    yield { type: 'text-delta', text: '{"supported":false,"evidence":"","reply":""}' }
+    yield { type: 'text-delta', text: '这不是 JSON' }
     yield { type: 'finish', reason: { kind: 'stop' } }
   }
-  const declined = await runtime.previewReply('你们周末上班吗？')
-  assert.equal(declined.reply, '这个问题我暂时不太确定，怕给你不准确的信息，换个问题问我吧～')
-  assert.equal(declined.mode, 'fallback')
-  assert.equal(declined.evidence, '')
-  assert.equal(declined.noteCode, 'AI_DECLINED')
+  const invalid = await runtime.previewReply('你们周末上班吗？')
+  assert.equal(invalid.reply, '')
+  assert.equal(invalid.mode, 'none')
+  assert.equal(invalid.noteCode, 'AI_INVALID')
 
   runtime.store.appendLead({ nickname: '小红', contact: '微信 xh_123' })
   runtime.store.appendLead({ nickname: '小李', contact: '13800138000' })

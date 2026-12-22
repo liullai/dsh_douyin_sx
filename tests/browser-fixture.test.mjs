@@ -94,7 +94,6 @@ test('engine + real browser fixture: replies to an existing unanswered DM, then 
       enabled: true,
       knowledge: '【公司】我们是一家做家居收纳的小店。\n【发货】每天下午四点前下单，当天发货。',
       persona: '亲切、简短，偶尔用～。',
-      fallback: '这个问题我暂时不确定，换个问题问我吧～',
     })
     const llm = {
       calls: 0,
@@ -103,8 +102,6 @@ test('engine + real browser fixture: replies to an existing unanswered DM, then 
         yield {
           type: 'text-delta',
           text: JSON.stringify({
-            supported: true,
-            evidence: '每天下午四点前下单，当天发货。',
             reply: '亲，四点前下单当天发货哦～',
           }),
         }
@@ -134,7 +131,6 @@ test('engine + real browser fixture: replies to an existing unanswered DM, then 
     assert.equal(log.status, 'sent')
     assert.equal(log.mode, 'ai')
     assert.equal(log.contact, '小红')
-    assert.equal(log.evidence, '每天下午四点前下单，当天发货。')
     assert.match(log.incoming, /你好/)
     assert.match(log.incoming, /你们什么时候发货/)
 
@@ -155,7 +151,6 @@ test('engine + real browser fixture: replies to an existing unanswered DM, then 
     assert.equal(log.status, 'sent')
     assert.equal(log.mode, 'ai')
     assert.equal(log.contact, '小红')
-    assert.equal(log.evidence, '每天下午四点前下单，当天发货。')
     assert.match(log.incoming, /请问你们几点发货呀/)
 
     const again = await engine.runPoll('test')
